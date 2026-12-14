@@ -423,7 +423,8 @@ export const MultiServerPlayer = ({
                       src={embedUrl}
                       title={`Pemutar ZonaSTREAM — ${title}`}
                       className="h-full w-full border-0"
-                      allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+                      loading="eager"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
                       allowFullScreen
                       referrerPolicy="origin"
                       onLoad={() => setIsLoadingFrame(false)}

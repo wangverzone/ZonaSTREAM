@@ -68,6 +68,12 @@ export const ListEpisodes = ({
   }, [seasonNumber]);
 
   useEffect(() => {
+    if (provider === 'server1' || provider === 'server2' || provider === 'server3') {
+      setSelectedServer(provider);
+    }
+  }, [provider]);
+
+  useEffect(() => {
     if (currentSeason === seasonNumber && initialEpisodes.length > 0) {
       setSeasonEpisodes(initialEpisodes);
     }

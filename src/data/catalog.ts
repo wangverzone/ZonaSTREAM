@@ -90,23 +90,23 @@ export const GENRES_TV: { [id: string]: string } = {
 };
 
 const SHARED_CAST: IPersonCredit[] = [
-  { id: 1190668, name: 'Timothée Chalamet', character: 'Paul Atreides', profilePath: 'https://image.tmdb.org/t/p/w300/BE2sdjpgsa2rNTFa66f7upkaOP.jpg', popularity: 98.4 },
-  { id: 505710, name: 'Zendaya', character: 'Chani', profilePath: 'https://image.tmdb.org/t/p/w300/3WdOloohjXXsEgDUqfZUulprtDo.jpg', popularity: 94.1 },
+  { id: 1190668, name: 'Timothée Chalamet', character: 'Paul Atreides', profilePath: 'https://image.tmdb.org/t/p/w300/dFxpwRpmzpVfP1zjluH68DeQhyj.jpg', popularity: 98.4 },
+  { id: 505710, name: 'Zendaya', character: 'Chani', profilePath: 'https://image.tmdb.org/t/p/w300/cc5gOrkI2vO1sAWynTjCJ1S9qIn.jpg', popularity: 94.1 },
   { id: 933238, name: 'Rebecca Ferguson', character: 'Lady Jessica', profilePath: 'https://image.tmdb.org/t/p/w300/lJloTOheuQSirSLXNA3JHsrMNfH.jpg', popularity: 82.6 },
-  { id: 2037, name: 'Cillian Murphy', character: 'J. Robert Oppenheimer', profilePath: 'https://image.tmdb.org/t/p/w300/dm6V24NjjvjMiCtbMkc8Y2WPm2e.jpg', popularity: 95.3 },
-  { id: 1373737, name: 'Florence Pugh', character: 'Princess Irulan', profilePath: 'https://image.tmdb.org/t/p/w300/6Sjz9wUovJBjZarclBQbVY4ATOh.jpg', popularity: 89.2 },
-  { id: 1253360, name: 'Pedro Pascal', character: 'Joel Miller', profilePath: 'https://image.tmdb.org/t/p/w300/9VYK7oxcqhjd5LAH6ZFJ3XzOlID.jpg', popularity: 91.5 },
-  { id: 1136406, name: 'Tom Holland', character: 'Peter Parker', profilePath: 'https://image.tmdb.org/t/p/w300/bBRlrpJm9XkNSg0YT5LCaxqoFMX.jpg', popularity: 87.9 },
-  { id: 5292, name: 'Denzel Washington', character: 'Robert McCall', profilePath: 'https://image.tmdb.org/t/p/w300/cEU2Vrdo83izpGmOtvVPLg8j8nW.jpg', popularity: 84.0 },
-  { id: 1245, name: 'Scarlett Johansson', character: 'Natasha Romanoff', profilePath: 'https://image.tmdb.org/t/p/w300/6NsMbJXRlDZuDzatN2akFdGuTvx.jpg', popularity: 88.7 },
-  { id: 6384, name: 'Keanu Reeves', character: 'John Wick', profilePath: 'https://image.tmdb.org/t/p/w300/4D0PpNI0kmP58hgrwGC3wCjxhnm.jpg', popularity: 92.8 },
+  { id: 2037, name: 'Cillian Murphy', character: 'J. Robert Oppenheimer', profilePath: 'https://image.tmdb.org/t/p/w300/llkbyWKwpfowZ6C8peBjIV9jj99.jpg', popularity: 95.3 },
+  { id: 1373737, name: 'Florence Pugh', character: 'Princess Irulan', profilePath: 'https://image.tmdb.org/t/p/w300/qqDsryavx9rwSMhDAxW6OC7oNQg.jpg', popularity: 89.2 },
+  { id: 1253360, name: 'Pedro Pascal', character: 'Joel Miller', profilePath: 'https://image.tmdb.org/t/p/w300/oKcMbVn0NJTNzQt0ClKKvVXkm60.jpg', popularity: 91.5 },
+  { id: 1136406, name: 'Tom Holland', character: 'Peter Parker', profilePath: 'https://image.tmdb.org/t/p/w300/jXNUz2higjqhQhf10TV9lMyJSce.jpg', popularity: 87.9 },
+  { id: 5292, name: 'Denzel Washington', character: 'Robert McCall', profilePath: 'https://image.tmdb.org/t/p/w300/jj2Gcobpopokal0YstuCQW0ldJ4.jpg', popularity: 84.0 },
+  { id: 1245, name: 'Scarlett Johansson', character: 'Natasha Romanoff', profilePath: 'https://image.tmdb.org/t/p/w300/mjReG6rR7NPMEIWb1T4YWtV11ty.jpg', popularity: 88.7 },
+  { id: 6384, name: 'Keanu Reeves', character: 'John Wick', profilePath: 'https://image.tmdb.org/t/p/w300/8RZLOyYGsoRe9p44q3xin9QkMHv.jpg', popularity: 92.8 },
 ];
 
 const SHARED_CREW: IPersonCredit[] = [
-  { id: 137427, name: 'Denis Villeneuve', job: 'Director', department: 'Directing', profilePath: 'https://image.tmdb.org/t/p/w300/zdDx9Xs93UIrJFWYApYR28J8M6b.jpg' },
+  { id: 137427, name: 'Denis Villeneuve', job: 'Director', department: 'Directing', profilePath: 'https://image.tmdb.org/t/p/w300/433lXlkdMGXzrpwnKM4Ul1sln15.jpg' },
   { id: 525, name: 'Christopher Nolan', job: 'Director', department: 'Directing', profilePath: 'https://image.tmdb.org/t/p/w300/xuAIuYSmsUzKlUMBFGVZaWsY3DZ.jpg' },
   { id: 947, name: 'Hans Zimmer', job: 'Original Music Composer', department: 'Sound', profilePath: 'https://image.tmdb.org/t/p/w300/tpQnDeHY15szIXvpnhlprufz4d.jpg' },
-  { id: 1303, name: 'Greig Fraser', job: 'Director of Photography', department: 'Camera', profilePath: 'https://image.tmdb.org/t/p/w300/cwj0a49R3lA1s3P9A3m2L7v2X9T.jpg' },
+  { id: 1303, name: 'Alex McDowell', job: 'Production Design', department: 'Art', profilePath: 'https://image.tmdb.org/t/p/w300/cW4ME9TIh4ivnrhlxTZ65en9nsb.jpg' },
 ];
 
 function makeEpisodes(baseId: string, backdrop: string, count: number, seasonNum?: number): IEpisodeItem[] {
@@ -466,7 +466,7 @@ export const MOVIES: IMedia[] = [
     overview:
       'While the Second World War rages, the teenage Mahito, haunted by his mother’s tragic death, is relocated from Tokyo to the serene rural home of his new stepmother Natsuko. There, he meets a mysterious grey heron.',
     posterPath: 'https://image.tmdb.org/t/p/w500/jDQPkgzerGophKRRn7MKm071vCU.jpg',
-    backdropPath: 'https://image.tmdb.org/t/p/original/75nSb1fbWooipnpYU5bLiARkKpk.jpg',
+    backdropPath: 'https://image.tmdb.org/t/p/original/75nSb1fbWooipwcSU5bUttiOriI.jpg',
     mediaType: 'movie',
     releaseDate: '2023-07-14',
     voteAverage: 7.5,
@@ -763,8 +763,8 @@ export const ANIME_LIST: IMedia[] = [
     },
     overview:
       'The adventure is over but life goes on for an elf mage just beginning to learn what living is all about. Elf mage Frieren and her courageous fellow adventurers have defeated the Demon King and brought peace to the land.',
-    posterPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx154587-gHSraOSa0nBI.jpg',
-    backdropPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/154587-ivXNJ23SM1xB.jpg',
+    posterPath: 'https://image.tmdb.org/t/p/w500/dqZENchTd7lp5zht7BdlqM7RBhD.jpg',
+    backdropPath: 'https://image.tmdb.org/t/p/original/rBOnrVlck7BIlGeWVlzYiZeg4l2.jpg',
     mediaType: 'anime',
     releaseDate: 2023,
     voteAverage: 91,
@@ -780,8 +780,8 @@ export const ANIME_LIST: IMedia[] = [
     episodeNumber: 28,
     trailer: { id: 'Iwr1aLEDpe4', site: 'YouTube' },
     episodes: makeEpisodes(
-      '154587',
-      'https://s4.anilist.co/file/anilistcdn/media/anime/banner/154587-ivXNJ23SM1xB.jpg',
+      '209867',
+      'https://image.tmdb.org/t/p/original/rBOnrVlck7BIlGeWVlzYiZeg4l2.jpg',
       12,
     ),
     cast: SHARED_CAST.slice(0, 6),
@@ -798,8 +798,8 @@ export const ANIME_LIST: IMedia[] = [
     },
     overview:
       'The past comes to light when second-year students Satoru Gojo and Suguru Geto are tasked with escorting young Riko Amanai to Master Tengen — before the devastating Shibuya Incident erupts.',
-    posterPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx145064-5fa4ZBbW4dqA.jpg',
-    backdropPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/145064-S7Tub335262Z.jpg',
+    posterPath: 'https://image.tmdb.org/t/p/w500/fHpKWq9ayzSk8nSwqRuaAUemRKh.jpg',
+    backdropPath: 'https://image.tmdb.org/t/p/original/qpin8cASXEVtwhzNsprHYFiOAGk.jpg',
     mediaType: 'anime',
     releaseDate: 2023,
     voteAverage: 88,
@@ -815,8 +815,8 @@ export const ANIME_LIST: IMedia[] = [
     episodeNumber: 23,
     trailer: { id: 'O6qVieflwqs', site: 'YouTube' },
     episodes: makeEpisodes(
-      '145064',
-      'https://s4.anilist.co/file/anilistcdn/media/anime/banner/145064-S7Tub335262Z.jpg',
+      '95479',
+      'https://image.tmdb.org/t/p/original/qpin8cASXEVtwhzNsprHYFiOAGk.jpg',
       12,
     ),
     cast: SHARED_CAST.slice(1, 7),
@@ -833,8 +833,8 @@ export const ANIME_LIST: IMedia[] = [
     },
     overview:
       'They say whatever doesn’t kill you makes you stronger, but that’s not the case for the world’s weakest hunter Sung Jinwoo. After being brutally slaughtered by monsters in a high-ranking dungeon, Jinwoo came back with the System.',
-    posterPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx151807-m1gX3iwfIsLu.png',
-    backdropPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/151807-37M49YyKvOWo.jpg',
+    posterPath: 'https://image.tmdb.org/t/p/w500/geCRueV3ElhRTr0xtJuEWJt6dJ1.jpg',
+    backdropPath: 'https://image.tmdb.org/t/p/original/xMNH87maNLt9n2bMDYeI6db5VFm.jpg',
     mediaType: 'anime',
     releaseDate: 2024,
     voteAverage: 84,
@@ -850,8 +850,8 @@ export const ANIME_LIST: IMedia[] = [
     episodeNumber: 12,
     trailer: { id: 'YvGSK8mIlt8', site: 'YouTube' },
     episodes: makeEpisodes(
-      '151807',
-      'https://s4.anilist.co/file/anilistcdn/media/anime/banner/151807-37M49YyKvOWo.jpg',
+      '127532',
+      'https://image.tmdb.org/t/p/original/xMNH87maNLt9n2bMDYeI6db5VFm.jpg',
       12,
     ),
     cast: SHARED_CAST.slice(2, 7),
@@ -868,8 +868,8 @@ export const ANIME_LIST: IMedia[] = [
     },
     overview:
       'Gold Roger was known as the Pirate King, the strongest and most infamous being to have sailed the Grand Line. Now Monkey D. Luffy sets sail with his Straw Hat crew to find the ultimate treasure: the One Piece.',
-    posterPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21-YCDoj1EkAxFn.jpg',
-    backdropPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/21-wf37VakJmZqs.jpg',
+    posterPath: 'https://image.tmdb.org/t/p/w500/dB4EDhre2dsC2kxYDavyKWqLQwi.jpg',
+    backdropPath: 'https://image.tmdb.org/t/p/original/v38qp4bySLTXYu3MF8r5GD51FN3.jpg',
     mediaType: 'anime',
     releaseDate: 1999,
     voteAverage: 88,
@@ -885,8 +885,8 @@ export const ANIME_LIST: IMedia[] = [
     episodeNumber: 1098,
     trailer: { id: 'MCb13lbVGE0', site: 'YouTube' },
     episodes: makeEpisodes(
-      '21',
-      'https://s4.anilist.co/file/anilistcdn/media/anime/banner/21-wf37VakJmZqs.jpg',
+      '37854',
+      'https://image.tmdb.org/t/p/original/v38qp4bySLTXYu3MF8r5GD51FN3.jpg',
       12,
     ),
     cast: SHARED_CAST.slice(0, 5),
@@ -903,8 +903,8 @@ export const ANIME_LIST: IMedia[] = [
     },
     overview:
       'Several hundred years ago, humans were nearly exterminated by titans. Eren Jaeger vows to cleanse the earth of the giant humanoid Titans that have brought humanity to the brink of extinction.',
-    posterPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx16498-73IhOXpJZiMF.jpg',
-    backdropPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/16498-8jpFCOcDmneX.jpg',
+    posterPath: 'https://image.tmdb.org/t/p/w500/hTP1DtLGFamjfu8WqjnuQdP1n4i.jpg',
+    backdropPath: 'https://image.tmdb.org/t/p/original/rqbCbjB19amtOtFQbb3K2lgm2zv.jpg',
     mediaType: 'anime',
     releaseDate: 2013,
     voteAverage: 85,
@@ -920,8 +920,8 @@ export const ANIME_LIST: IMedia[] = [
     episodeNumber: 25,
     trailer: { id: 'MGRm4IzK1SQ', site: 'YouTube' },
     episodes: makeEpisodes(
-      '16498',
-      'https://s4.anilist.co/file/anilistcdn/media/anime/banner/16498-8jpFCOcDmneX.jpg',
+      '1429',
+      'https://image.tmdb.org/t/p/original/rqbCbjB19amtOtFQbb3K2lgm2zv.jpg',
       12,
     ),
     cast: SHARED_CAST.slice(3, 8),
@@ -938,8 +938,8 @@ export const ANIME_LIST: IMedia[] = [
     },
     overview:
       'It is the Taisho Period in Japan. Tanjiro, a kindhearted boy who sells charcoal for a living, finds his family slaughtered by a demon. To make matters worse, his younger sister Nezuko, the sole survivor, has been transformed into a demon herself.',
-    posterPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx101922-PEn1CTc93blC.jpg',
-    backdropPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/101922-YfZhKBUDDS6L.jpg',
+    posterPath: 'https://image.tmdb.org/t/p/w500/xUfRZu2mi8jH6SzQEJGP6tjBuYj.jpg',
+    backdropPath: 'https://image.tmdb.org/t/p/original/nTvM4mhqNlHIvUkI1gVnW6XP7GG.jpg',
     mediaType: 'anime',
     releaseDate: 2019,
     voteAverage: 84,
@@ -955,8 +955,8 @@ export const ANIME_LIST: IMedia[] = [
     episodeNumber: 26,
     trailer: { id: 'VQGCKyvzIM4', site: 'YouTube' },
     episodes: makeEpisodes(
-      '101922',
-      'https://s4.anilist.co/file/anilistcdn/media/anime/banner/101922-YfZhKBUDDS6L.jpg',
+      '85937',
+      'https://image.tmdb.org/t/p/original/nTvM4mhqNlHIvUkI1gVnW6XP7GG.jpg',
       12,
     ),
     cast: SHARED_CAST.slice(1, 6),
@@ -973,8 +973,8 @@ export const ANIME_LIST: IMedia[] = [
     },
     overview:
       'Denji is robbed of a normal teenage life, left with nothing but his deadbeat father’s overwhelming debt. His only companion is his pet, the chainsaw devil Pochita, with whom he slays devils for money.',
-    posterPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx127230-FlochcFwpgrd.png',
-    backdropPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/127230-oJ2cF5A3e0X0.jpg',
+    posterPath: 'https://image.tmdb.org/t/p/w500/npdB6eFzizki0WaZ1OvKcJrWe97.jpg',
+    backdropPath: 'https://image.tmdb.org/t/p/original/5DUMPBSnHOZsbBv81GFXZXvDpo6.jpg',
     mediaType: 'anime',
     releaseDate: 2022,
     voteAverage: 84,
@@ -990,8 +990,8 @@ export const ANIME_LIST: IMedia[] = [
     episodeNumber: 12,
     trailer: { id: 'v4yLeNt-kCU', site: 'YouTube' },
     episodes: makeEpisodes(
-      '127720',
-      'https://s4.anilist.co/file/anilistcdn/media/anime/banner/127230-oJ2cF5A3e0X0.jpg',
+      '114410',
+      'https://image.tmdb.org/t/p/original/5DUMPBSnHOZsbBv81GFXZXvDpo6.jpg',
       12,
     ),
     cast: SHARED_CAST.slice(4, 9),
@@ -999,45 +999,45 @@ export const ANIME_LIST: IMedia[] = [
     categories: ['popular', 'recent-episodes'],
   },
   {
-    id: 372058,
+    id: 240411,
     title: {
-      english: 'Your Name.',
-      romaji: 'Kimi no Na wa.',
-      native: '君の名は。',
-      userPreferred: 'Your Name.',
+      english: 'DAN DA DAN',
+      romaji: 'Dandadan',
+      native: 'ダンダダン',
+      userPreferred: 'DAN DA DAN',
     },
     overview:
-      'Mitsuha Miyamizu, a high school girl, yearns to live the life of a boy in the bustling city of Tokyo—a dream that stands in stark contrast to her present life in the countryside. Meanwhile in the city, Taki Tachibana lives a busy life as a high school student.',
-    posterPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21519-XIr3PeczUjjF.png',
-    backdropPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/21519-1ay3v3iH2s6G.jpg',
+      'When Momo and Okarun’s bets clash over whether ghosts or aliens are real, they are thrust into an absurd supernatural roller-coaster filled with spirits, UFOs, and explosive action.',
+    posterPath: 'https://image.tmdb.org/t/p/w500/6qfZAOEUFIrbUH3JvePclx1nXzz.jpg',
+    backdropPath: 'https://image.tmdb.org/t/p/original/uNTrRKIOyKYISthoeizghtXPEOK.jpg',
     mediaType: 'anime',
-    releaseDate: 2016,
+    releaseDate: 2024,
     voteAverage: 86,
-    popularity: 2090,
-    genresAnime: ['Drama', 'Romance', 'Supernatural'],
-    color: '#3b82f6',
-    type: 'MOVIE',
-    status: 'FINISHED',
-    totalEpisodes: 1,
-    duration: 107,
-    season: 'SUMMER',
-    studios: ['CoMix Wave Films'],
-    episodeNumber: 1,
-    trailer: { id: 'xU47nhruN-Q', site: 'YouTube' },
+    popularity: 2290,
+    genresAnime: ['Action', 'Comedy', 'Sci-Fi', 'Supernatural'],
+    color: '#ef4444',
+    type: 'TV',
+    status: 'RELEASING',
+    totalEpisodes: 12,
+    duration: 24,
+    season: 'FALL',
+    studios: ['Science SARU'],
+    episodeNumber: 12,
+    trailer: { id: '0XJxfbN36Uw', site: 'YouTube' },
     episodes: makeEpisodes(
-      '21519',
-      'https://s4.anilist.co/file/anilistcdn/media/anime/banner/21519-1ay3v3iH2s6G.jpg',
-      1,
+      '240411',
+      'https://image.tmdb.org/t/p/original/uNTrRKIOyKYISthoeizghtXPEOK.jpg',
+      12,
     ),
     cast: SHARED_CAST.slice(0, 4),
     crew: SHARED_CREW,
-    categories: ['popular', 'trending'],
+    categories: ['popular', 'trending', 'recent-episodes'],
   },
 ];
 
 export const DONGHUA_LIST: IMedia[] = [
   {
-    id: 77199,
+    id: 79481,
     title: {
       english: 'Battle Through the Heavens: Nian Fan',
       romaji: 'Doupo Cangqiong',
@@ -1046,8 +1046,8 @@ export const DONGHUA_LIST: IMedia[] = [
     },
     overview:
       'Xiao Yan, mantan jenius kultivasi yang sempat kehilangan seluruh kekuatannya, bangkit kembali bersama gurunya Yao Lao untuk mengumpulkan Api Surgawi dan merebut kembali kehormatan klannya di Benua Dou Qi.',
-    posterPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx141880-0A6x1l3R6vE3.jpg',
-    backdropPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/141880-9vK2zN8oJ7Qx.jpg',
+    posterPath: 'https://image.tmdb.org/t/p/w500/oyoahIcdamTXwjIaL3CqZ1v5CLl.jpg',
+    backdropPath: 'https://image.tmdb.org/t/p/original/cTCn2EO69SERNfhaezJMoqBom4G.jpg',
     mediaType: 'donghua',
     releaseDate: 2024,
     voteAverage: 89,
@@ -1063,8 +1063,8 @@ export const DONGHUA_LIST: IMedia[] = [
     episodeNumber: 104,
     trailer: { id: 'q8K4P7b8t8M', site: 'YouTube' },
     episodes: makeEpisodes(
-      'dh-101',
-      'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx141880-0A6x1l3R6vE3.jpg',
+      '79481',
+      'https://image.tmdb.org/t/p/original/cTCn2EO69SERNfhaezJMoqBom4G.jpg',
       12,
     ),
     cast: SHARED_CAST.slice(0, 5),
@@ -1072,7 +1072,7 @@ export const DONGHUA_LIST: IMedia[] = [
     categories: ['popular', 'trending', 'recent-episodes'],
   },
   {
-    id: 229400,
+    id: 228429,
     title: {
       english: 'Soul Land II: The Peerless Tang Clan',
       romaji: 'Douluo Dalu II: Jueshi Tangmen',
@@ -1081,8 +1081,8 @@ export const DONGHUA_LIST: IMedia[] = [
     },
     overview:
       'Sepuluh ribu tahun setelah era Tang San, Huo Yuhao memasuki Akademi Shrek dengan roh bela diri langka untuk membangkitkan kembali kejayaan Sekte Tang di Benua Douluo.',
-    posterPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx155966-lW9G7dN2X0oS.jpg',
-    backdropPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/155966-Y2nP4mX8wQ1R.jpg',
+    posterPath: 'https://image.tmdb.org/t/p/w500/pzemNbETZKXRzjvBwc1hydqbEeK.jpg',
+    backdropPath: 'https://image.tmdb.org/t/p/original/w2DBa4lRn97uvZkshoCX8XVvieZ.jpg',
     mediaType: 'donghua',
     releaseDate: 2024,
     voteAverage: 87,
@@ -1098,8 +1098,8 @@ export const DONGHUA_LIST: IMedia[] = [
     episodeNumber: 78,
     trailer: { id: 'K8J2a9kL5xY', site: 'YouTube' },
     episodes: makeEpisodes(
-      'dh-102',
-      'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx155966-lW9G7dN2X0oS.jpg',
+      '228429',
+      'https://image.tmdb.org/t/p/original/w2DBa4lRn97uvZkshoCX8XVvieZ.jpg',
       12,
     ),
     cast: SHARED_CAST.slice(2, 7),
@@ -1107,7 +1107,7 @@ export const DONGHUA_LIST: IMedia[] = [
     categories: ['popular', 'trending', 'recent-episodes'],
   },
   {
-    id: 235758,
+    id: 223911,
     title: {
       english: 'Renegade Immortal',
       romaji: 'Xian Ni',
@@ -1116,8 +1116,8 @@ export const DONGHUA_LIST: IMedia[] = [
     },
     overview:
       'Wang Lin, seorang pemuda biasa dari desa terpencil, melangkah menentang takdir demi melindungi keluarganya dan menapaki jalan kultivasi abadi yang kejam dan penuh intrik.',
-    posterPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx168186-x1zA8uR7y9jK.jpg',
-    backdropPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx168186-x1zA8uR7y9jK.jpg',
+    posterPath: 'https://image.tmdb.org/t/p/w500/wbZVuX5wbliibnuzphp2EsEhqF5.jpg',
+    backdropPath: 'https://image.tmdb.org/t/p/original/crn53sSGWRZ8wAtEGso52nepEkz.jpg',
     mediaType: 'donghua',
     releaseDate: 2024,
     voteAverage: 90,
@@ -1133,8 +1133,8 @@ export const DONGHUA_LIST: IMedia[] = [
     episodeNumber: 64,
     trailer: { id: 'dQw4w9WgXcQ', site: 'YouTube' },
     episodes: makeEpisodes(
-      'dh-103',
-      'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx168186-x1zA8uR7y9jK.jpg',
+      '223911',
+      'https://image.tmdb.org/t/p/original/crn53sSGWRZ8wAtEGso52nepEkz.jpg',
       12,
     ),
     cast: SHARED_CAST.slice(1, 6),
@@ -1142,7 +1142,7 @@ export const DONGHUA_LIST: IMedia[] = [
     categories: ['popular', 'trending', 'recent-episodes'],
   },
   {
-    id: 114578,
+    id: 101172,
     title: {
       english: 'Swallowed Star',
       romaji: 'Tunshi Xingkong',
@@ -1151,8 +1151,8 @@ export const DONGHUA_LIST: IMedia[] = [
     },
     overview:
       'Di bumi pasca-wabah virus RR yang melahirkan monster raksasa, Luo Feng melatih kekuatan bela diri dan energi spiritualnya untuk melindungi umat manusia hingga menembus galaksi.',
-    posterPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx124565-2J4rK1z0L5pV.jpg',
-    backdropPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx124565-2J4rK1z0L5pV.jpg',
+    posterPath: 'https://image.tmdb.org/t/p/w500/dShQsQFLSivwCIRjC7crsnznPXY.jpg',
+    backdropPath: 'https://image.tmdb.org/t/p/original/lDVOl7wTFUIqwlSrWsGjBCHt3fQ.jpg',
     mediaType: 'donghua',
     releaseDate: 2023,
     voteAverage: 88,
@@ -1167,8 +1167,8 @@ export const DONGHUA_LIST: IMedia[] = [
     studios: ['Sparkly Key Animation'],
     episodeNumber: 138,
     episodes: makeEpisodes(
-      'dh-104',
-      'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx124565-2J4rK1z0L5pV.jpg',
+      '101172',
+      'https://image.tmdb.org/t/p/original/lDVOl7wTFUIqwlSrWsGjBCHt3fQ.jpg',
       12,
     ),
     cast: SHARED_CAST.slice(3, 8),
@@ -1176,7 +1176,7 @@ export const DONGHUA_LIST: IMedia[] = [
     categories: ['popular', 'recent-episodes'],
   },
   {
-    id: 124124,
+    id: 124003,
     title: {
       english: 'Perfect World',
       romaji: 'Wanmei Shijie',
@@ -1185,8 +1185,8 @@ export const DONGHUA_LIST: IMedia[] = [
     },
     overview:
       'Terlahir dengan tulang suci yang dicuri sejak bayi, Shi Hao bertumbuh di belantara buas dan menantang klan-klan kuno hingga mencapai puncak keabadian.',
-    posterPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx130315-8M2nQ7r9T1vX.jpg',
-    backdropPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx130315-8M2nQ7r9T1vX.jpg',
+    posterPath: 'https://image.tmdb.org/t/p/w500/qy60bm9admmgpkmcPeW4BvRjjVm.jpg',
+    backdropPath: 'https://image.tmdb.org/t/p/original/4p7aGtF4eZLtCFVLdTKAqLb9UMf.jpg',
     mediaType: 'donghua',
     releaseDate: 2024,
     voteAverage: 86,
@@ -1201,8 +1201,8 @@ export const DONGHUA_LIST: IMedia[] = [
     studios: ['Foch Film'],
     episodeNumber: 185,
     episodes: makeEpisodes(
-      'dh-105',
-      'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx130315-8M2nQ7r9T1vX.jpg',
+      '124003',
+      'https://image.tmdb.org/t/p/original/4p7aGtF4eZLtCFVLdTKAqLb9UMf.jpg',
       12,
     ),
     cast: SHARED_CAST.slice(0, 5),
@@ -1210,7 +1210,7 @@ export const DONGHUA_LIST: IMedia[] = [
     categories: ['popular', 'trending'],
   },
   {
-    id: 123544,
+    id: 123542,
     title: {
       english: 'Link Click',
       romaji: 'Shiguang Dailiren',
@@ -1219,8 +1219,8 @@ export const DONGHUA_LIST: IMedia[] = [
     },
     overview:
       'Cheng Xiaoshi dan Lu Guang mengelola studio foto kecil dengan kemampuan supranatural untuk memasuki masa lalu lewat selembar foto demi memenuhi permintaan klien.',
-    posterPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx126403-nP9g5V8G7F3T.jpg',
-    backdropPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/126403-2x8y5Z6P9Q1M.jpg',
+    posterPath: 'https://image.tmdb.org/t/p/w500/hCt2bLRGTCjHGqtV5FP3Img6w1h.jpg',
+    backdropPath: 'https://image.tmdb.org/t/p/original/w3agwUSMpJ4X9t1jGrDtqqRPjDQ.jpg',
     mediaType: 'donghua',
     releaseDate: 2023,
     voteAverage: 88,
@@ -1235,8 +1235,8 @@ export const DONGHUA_LIST: IMedia[] = [
     studios: ['Studio LAN'],
     episodeNumber: 24,
     episodes: makeEpisodes(
-      'dh-106',
-      'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx126403-nP9g5V8G7F3T.jpg',
+      '123542',
+      'https://image.tmdb.org/t/p/original/w3agwUSMpJ4X9t1jGrDtqqRPjDQ.jpg',
       12,
     ),
     cast: SHARED_CAST.slice(4, 9),
@@ -1244,7 +1244,7 @@ export const DONGHUA_LIST: IMedia[] = [
     categories: ['popular', 'trending'],
   },
   {
-    id: 106558,
+    id: 102788,
     title: {
       english: 'Fog Hill of Five Elements',
       romaji: 'Wu Shan Wu Xing',
@@ -1253,8 +1253,8 @@ export const DONGHUA_LIST: IMedia[] = [
     },
     overview:
       'Di zaman kuno ketika monster berkeliaran, utusan Lima Elemen Wenren Yixuan berjuang menyegel monster Qilin sambil menghadapi pertarungan bela diri bergaya lukisan tinta yang memukau.',
-    posterPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx119553-j9kX5P3v7R2M.jpg',
-    backdropPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx119553-j9kX5P3v7R2M.jpg',
+    posterPath: 'https://image.tmdb.org/t/p/w500/txl5QH4S5ZfwteAVBY4nteYxzxD.jpg',
+    backdropPath: 'https://image.tmdb.org/t/p/original/gvpqY66ydDtpurZ7czPM1797p0f.jpg',
     mediaType: 'donghua',
     releaseDate: 2023,
     voteAverage: 87,
@@ -1269,8 +1269,8 @@ export const DONGHUA_LIST: IMedia[] = [
     studios: ['Samsara Animation'],
     episodeNumber: 7,
     episodes: makeEpisodes(
-      'dh-107',
-      'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx119553-j9kX5P3v7R2M.jpg',
+      '102788',
+      'https://image.tmdb.org/t/p/original/gvpqY66ydDtpurZ7czPM1797p0f.jpg',
       7,
     ),
     cast: SHARED_CAST.slice(2, 6),
@@ -1278,7 +1278,7 @@ export const DONGHUA_LIST: IMedia[] = [
     categories: ['popular', 'trending'],
   },
   {
-    id: 106526,
+    id: 106449,
     title: {
       english: "A Record of a Mortal's Journey to Immortality",
       romaji: 'Fanren Xiu Xian Chuan',
@@ -1287,8 +1287,8 @@ export const DONGHUA_LIST: IMedia[] = [
     },
     overview:
       'Han Li, anak desa miskin tanpa bakat istimewa, mengandalkan kecerdasan, ketekunan, dan botol misterius untuk bertahan hidup di dunia kultivasi yang penuh pengkhianatan.',
-    posterPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx116605-8mP3xK4J9L2N.jpg',
-    backdropPath: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx116605-8mP3xK4J9L2N.jpg',
+    posterPath: 'https://image.tmdb.org/t/p/w500/rXX12X3Lx7jmlvfUc3glIwJVLCH.jpg',
+    backdropPath: 'https://image.tmdb.org/t/p/original/8NIvQY34tNPc4txNeym2zEYk9ek.jpg',
     mediaType: 'donghua',
     releaseDate: 2024,
     voteAverage: 89,
@@ -1303,8 +1303,8 @@ export const DONGHUA_LIST: IMedia[] = [
     studios: ['Original Force', 'Wonder Cat Animation'],
     episodeNumber: 120,
     episodes: makeEpisodes(
-      'dh-108',
-      'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx116605-8mP3xK4J9L2N.jpg',
+      '106449',
+      'https://image.tmdb.org/t/p/original/8NIvQY34tNPc4txNeym2zEYk9ek.jpg',
       12,
     ),
     cast: SHARED_CAST.slice(1, 5),

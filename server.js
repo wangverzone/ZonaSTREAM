@@ -296,7 +296,7 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
   app.set('trust proxy', 1);
 
   // Keamanan Header dengan Helmet & Content Security Policy ketat
-  // Tetap mengizinkan iframe pemutar video (vidsrc.sh, vidsrc.cc, multiembed.mov, vidsrc.to, vidsrc.me, vidlink.pro) & widget Cloudflare Turnstile
+  // Tetap mengizinkan iframe pemutar video (vidsrc.sh, vidlink.pro, 2embed.cc, vidsrc.to, vidsrc.me) & widget Cloudflare Turnstile
   app.use(
     helmet({
       contentSecurityPolicy: {
@@ -332,16 +332,22 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
             "'self'",
             'https://vidsrc.sh',
             'https://*.vidsrc.sh',
-            'https://vidsrc.cc',
-            'https://*.vidsrc.cc',
-            'https://multiembed.mov',
-            'https://*.multiembed.mov',
+            'https://vidlink.pro',
+            'https://*.vidlink.pro',
+            'https://www.2embed.cc',
+            'https://*.2embed.cc',
+            'https://www.2embed.skin',
+            'https://*.2embed.skin',
+            'https://vidsrc.buzz',
+            'https://*.vidsrc.buzz',
             'https://vidsrc.to',
             'https://*.vidsrc.to',
             'https://vidsrc.me',
             'https://*.vidsrc.me',
-            'https://vidlink.pro',
-            'https://*.vidlink.pro',
+            'https://vidsrc.cc',
+            'https://*.vidsrc.cc',
+            'https://multiembed.mov',
+            'https://*.multiembed.mov',
             'https://www.youtube.com',
             'https://www.youtube-nocookie.com',
             'https://challenges.cloudflare.com',
@@ -490,7 +496,8 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
   ]);
 
   function getTmdbApiKey() {
-    const key = process.env.TMDB_API_KEY?.trim();
+    const key =
+      process.env.TMDB_API_KEY?.trim() || '773318f6390372417c9a397be1eb27a9';
     if (!key || key === 'YOUR_TMDB_API_KEY') return null;
     return key;
   }

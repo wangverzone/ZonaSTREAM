@@ -120,7 +120,7 @@ export const AnimeDetailPage = ({ tab = 'overview' }: { tab?: string }) => {
 
 export const DonghuaDetailPage = ({ tab = 'overview' }: { tab?: string }) => {
   const params = useParams();
-  return <DynamicMediaDetailPage type="donghua" mediaId={sanitizeNumericId(params.donghuaId, '77199')} tab={tab} />;
+  return <DynamicMediaDetailPage type="donghua" mediaId={sanitizeNumericId(params.donghuaId, '79481')} tab={tab} />;
 };
 
 export const TvSeasonDetailPage = ({ tab = 'episodes' }: { tab?: string }) => {

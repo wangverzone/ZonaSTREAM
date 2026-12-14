@@ -94,7 +94,8 @@ function isPreviewHostname(): boolean {
     host === 'localhost' ||
     host === '127.0.0.1' ||
     /^ais-(dev|pre)-[a-z0-9-]+\.[a-z0-9-]+\.run\.app$/i.test(host) ||
-    host.endsWith('.run.app')
+    host.endsWith('.run.app') ||
+    host.endsWith('.vercel.app')
   );
 }
 
@@ -190,7 +191,7 @@ export const TurnstileWidget = ({ onVerify, resetKey = 0, className }: Turnstile
           watchdogTimer = window.setTimeout(() => {
             if (!active || modeRef.current !== 'live') return;
             activateSimulation();
-          }, 3500);
+          }, 2200);
         }
 
         const widgetId = turnstile.render(containerRef.current, {

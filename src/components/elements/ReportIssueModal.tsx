@@ -198,7 +198,7 @@ export function ReportIssueModal({
             <div className="flex items-center justify-between gap-3 pt-1">
               <span className="flex items-center gap-1.5 text-[11px] text-zinc-400">
                 <AlertTriangle className="h-3.5 w-3.5 text-amber-400" />
-                Coba ganti Server 1–4 untuk solusi cepat.
+                Coba ganti Server 1–3 untuk solusi cepat.
               </span>
               <div className="flex items-center gap-2">
                 <button

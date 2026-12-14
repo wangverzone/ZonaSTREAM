@@ -53,20 +53,20 @@ export const STREAM_SERVERS: StreamServerOption[] = [
     label: 'Server 1 (Utama)',
     tag: 'Server 1',
     providerName: 'VidSrc SH',
-    description: 'Server utama super stabil untuk film, serial TV, dan anime HD',
+    description: 'Server utama super stabil untuk film, serial TV, anime, dan donghua HD',
   },
   {
     id: 'server2',
     label: 'Server 2 (Cepat)',
     tag: 'Server 2',
-    providerName: 'VidSrc CC',
+    providerName: 'VidLink Pro',
     description: 'Pemutar cepat dengan dukungan subtitle multi-bahasa otomatis',
   },
   {
     id: 'server3',
     label: 'Server 3 (Cadangan)',
     tag: 'Server 3',
-    providerName: 'MultiEmbed',
+    providerName: '2Embed',
     description: 'Server alternatif cadangan apabila server 1 atau 2 sedang sibuk',
   },
 ];
@@ -94,9 +94,9 @@ export function buildEmbedUrl({
       return `https://vidsrc.sh/embed/movie/${cleanId}`;
     }
     if (server === 'server2') {
-      return `https://vidsrc.cc/v2/embed/movie/${cleanId}`;
+      return `https://vidlink.pro/movie/${cleanId}`;
     }
-    return `https://multiembed.mov/?video_id=${cleanId}&tmdb=1`;
+    return `https://www.2embed.cc/embed/${cleanId}`;
   }
 
   // Serial TV, Anime, dan Donghua menggunakan endpoint TV
@@ -104,9 +104,9 @@ export function buildEmbedUrl({
     return `https://vidsrc.sh/embed/tv/${cleanId}/${safeSeason}/${safeEpisode}`;
   }
   if (server === 'server2') {
-    return `https://vidsrc.cc/v2/embed/tv/${cleanId}/${safeSeason}/${safeEpisode}`;
+    return `https://vidlink.pro/tv/${cleanId}/${safeSeason}/${safeEpisode}`;
   }
-  return `https://multiembed.mov/?video_id=${cleanId}&tmdb=1&s=${safeSeason}&e=${safeEpisode}`;
+  return `https://www.2embed.cc/embedtv/${cleanId}&s=${safeSeason}&e=${safeEpisode}`;
 }
 
 /* ─── Core Proxy Fetcher (Resilient + Graceful Fallback Notice) ──────────── */

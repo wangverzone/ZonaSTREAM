@@ -134,7 +134,7 @@ const SeriesWatchView = ({ type }: { type: 'tv' | 'anime' | 'donghua' }) => {
     type === 'tv'
       ? sanitizeNumericId(params.tvId, '94997')
       : type === 'donghua'
-        ? sanitizeNumericId(params.donghuaId, '77199')
+        ? sanitizeNumericId(params.donghuaId, '79481')
         : sanitizeNumericId(params.animeId, '209867');
   const seasonNum = sanitizePositiveInt(params.seasonId, 1);
   const episodeNum = sanitizePositiveInt(params.episodeId, 1);
