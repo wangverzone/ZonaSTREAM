@@ -8,10 +8,15 @@ import { useAuthStore } from '@/src/store/layoutStore';
 import { useSiteStatusStore } from '@/src/store/siteStatusStore';
 import { sanitizePlainText } from '@/src/utils/sanitize';
 import { collectDeviceTelemetry, getCookieConsent } from '@/src/utils/consentAndDevice';
+import {
+  CS_MESSAGES_UPDATED_EVENT,
+  getOrCreateCsSessionId,
+  loadCachedCsMessages,
+  saveCachedCsMessages,
+  type CsChatMessage,
+} from '@/src/utils/csSession';
 
 export const OPEN_LIVE_CHAT_EVENT = 'zonastream:open-live-chat';
-const SESSION_STORAGE_KEY = 'zonastream_cs_session_id_v1';
-const MESSAGES_STORAGE_KEY = 'zonastream_cs_messages_v1';
 const TELEGRAM_OFFICIAL_URL = 'https://t.me/Verzone_OFFICIAL';
 
 export const CS_CATEGORIES = [
@@ -22,15 +27,7 @@ export const CS_CATEGORIES = [
 ] as const;
 
 type CsCategory = (typeof CS_CATEGORIES)[number];
-
-interface CsMessage {
-  id: string;
-  sender: 'user' | 'admin' | 'system';
-  senderName?: string;
-  category?: string;
-  text: string;
-  createdAt: string;
-}
+type CsMessage = CsChatMessage;
 
 export function TelegramLogoIcon({ className = 'h-5 w-5' }: { className?: string }) {
   return (
@@ -42,51 +39,6 @@ export function TelegramLogoIcon({ className = 'h-5 w-5' }: { className?: string
       />
     </svg>
   );
-}
-
-function getOrCreateSessionId(): string {
-  if (typeof window === 'undefined') return 'ZS-0001';
-  try {
-    const existing = window.localStorage.getItem(SESSION_STORAGE_KEY);
-    if (existing && /^ZS-[A-Z0-9]{4,12}$/.test(existing)) {
-      return existing;
-    }
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let suffix = '';
-    const rand = new Uint8Array(6);
-    if (window.crypto?.getRandomValues) {
-      window.crypto.getRandomValues(rand);
-      for (let i = 0; i < 6; i++) suffix += chars[rand[i] % chars.length];
-    } else {
-      for (let i = 0; i < 6; i++) suffix += chars[Math.floor(Math.random() * chars.length)];
-    }
-    const generated = `ZS-${suffix}`;
-    window.localStorage.setItem(SESSION_STORAGE_KEY, generated);
-    return generated;
-  } catch {
-    return `ZS-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-  }
-}
-
-function loadCachedMessages(): CsMessage[] {
-  if (typeof window === 'undefined') return [];
-  try {
-    const raw = window.localStorage.getItem(MESSAGES_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveCachedMessages(messages: CsMessage[]) {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(MESSAGES_STORAGE_KEY, JSON.stringify(messages.slice(-100)));
-  } catch {
-    // abaikan jika penyimpanan lokal penuh
-  }
 }
 
 function formatTime(iso: string): string {
@@ -103,12 +55,12 @@ export function LiveChatWidget() {
   const csStatus = useSiteStatusStore((s) => s.csStatus);
   const liveChatEnabled = useSiteStatusStore((s) => s.liveChatEnabled);
   const [open, setOpen] = useState(false);
-  const [sessionId] = useState<string>(() => getOrCreateSessionId());
+  const [sessionId] = useState<string>(() => getOrCreateCsSessionId());
   const [category, setCategory] = useState<CsCategory>('Video Rusak / Error');
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [status, setStatus] = useState<'open' | 'checking' | 'resolved'>('open');
-  const [messages, setMessages] = useState<CsMessage[]>(() => loadCachedMessages());
+  const [messages, setMessages] = useState<CsMessage[]>(() => loadCachedCsMessages());
   const [unreadCount, setUnreadCount] = useState(0);
 
   const listEndRef = useRef<HTMLDivElement | null>(null);
@@ -117,6 +69,14 @@ export function LiveChatWidget() {
   );
   const openRef = useRef(open);
   openRef.current = open;
+
+  useEffect(() => {
+    const onMessagesSync = () => {
+      setMessages(loadCachedCsMessages());
+    };
+    window.addEventListener(CS_MESSAGES_UPDATED_EVENT, onMessagesSync);
+    return () => window.removeEventListener(CS_MESSAGES_UPDATED_EVENT, onMessagesSync);
+  }, []);
 
   useEffect(() => {
     const onOpenEvent = () => {
@@ -181,7 +141,7 @@ export function LiveChatWidget() {
             seenAdminCountRef.current = adminCount;
           }
           setMessages(serverMsgs);
-          saveCachedMessages(serverMsgs);
+          saveCachedCsMessages(serverMsgs);
         }
       } catch {
         // Diam-diam abaikan gangguan jaringan sementara saat polling
@@ -225,7 +185,7 @@ export function LiveChatWidget() {
     setSending(true);
     setMessages((prev) => {
       const next = [...prev, optimisticMsg];
-      saveCachedMessages(next);
+      saveCachedCsMessages(next);
       return next;
     });
 
@@ -260,7 +220,7 @@ export function LiveChatWidget() {
 
       if (Array.isArray(data.messages)) {
         setMessages(data.messages);
-        saveCachedMessages(data.messages);
+        saveCachedCsMessages(data.messages);
       }
       if (data.status) setStatus(data.status);
     } catch {
@@ -276,7 +236,7 @@ export function LiveChatWidget() {
           createdAt: new Date().toISOString(),
         };
         const next = [...prev, notice];
-        saveCachedMessages(next);
+        saveCachedCsMessages(next);
         return next;
       });
     } finally {

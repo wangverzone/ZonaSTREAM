@@ -194,8 +194,14 @@ export const ArtPlayer = ({
       );
 
       if (nextSource?.url) {
+        destroyArtHls(artInstance);
         const nextType = isHlsSource(nextSource.url) ? 'm3u8' : '';
         artInstance.type = nextType;
+        artInstance.option.type = nextType;
+        if (!nextType && artInstance.video) {
+          artInstance.video.removeAttribute('src');
+          artInstance.video.load();
+        }
         artInstance.notice.show = `Beralih ke sumber ${nextSource.html || 'cadangan'}...`;
         artInstance.switchUrl(nextSource.url).catch(() => {
           tryFallbackSource(artInstance, nextSource.url);
@@ -213,6 +219,7 @@ export const ArtPlayer = ({
       video: HTMLVideoElement,
       url: string,
       artInstance: Artplayer,
+      useWorker = true,
     ) => {
       destroyArtHls(artInstance);
 
@@ -220,23 +227,33 @@ export const ArtPlayer = ({
         let networkRetries = 0;
         let mediaRetries = 0;
 
-        const hls = new Hls({
-          enableWorker: true,
-          lowLatencyMode: false,
-          backBufferLength: 30,
-          maxBufferLength: 30,
-          maxMaxBufferLength: 60,
-          maxBufferSize: 60 * 1000 * 1000,
-          startLevel: -1,
-          capLevelToPlayerSize: true,
-          abrEwmaDefaultEstimate: 5_000_000,
-          fragLoadingTimeOut: 20000,
-          manifestLoadingTimeOut: 15000,
-          levelLoadingTimeOut: 15000,
-          fragLoadingMaxRetry: 4,
-          manifestLoadingMaxRetry: 3,
-          levelLoadingMaxRetry: 3,
-        });
+        let hls: Hls;
+        try {
+          hls = new Hls({
+            enableWorker: useWorker,
+            lowLatencyMode: false,
+            backBufferLength: 30,
+            maxBufferLength: 30,
+            maxMaxBufferLength: 60,
+            maxBufferSize: 60 * 1000 * 1000,
+            startLevel: -1,
+            capLevelToPlayerSize: true,
+            abrEwmaDefaultEstimate: 5_000_000,
+            fragLoadingTimeOut: 20000,
+            manifestLoadingTimeOut: 15000,
+            levelLoadingTimeOut: 15000,
+            fragLoadingMaxRetry: 4,
+            manifestLoadingMaxRetry: 3,
+            levelLoadingMaxRetry: 3,
+          });
+        } catch {
+          if (useWorker) {
+            mountHlsStream(video, url, artInstance, false);
+            return;
+          }
+          tryFallbackSource(artInstance, url);
+          return;
+        }
 
         hls.loadSource(url);
         hls.attachMedia(video);
@@ -401,7 +418,7 @@ export const ArtPlayer = ({
       container: artRef.current,
       moreVideoAttr: {
         playsInline: true,
-        preload: 'metadata',
+        preload: 'auto',
         ...option.moreVideoAttr,
       },
       customType: {

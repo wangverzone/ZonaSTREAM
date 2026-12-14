@@ -319,24 +319,23 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
           styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
           fontSrc: ["'self'", 'data:', 'https://fonts.gstatic.com'],
           imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
-          mediaSrc: ["'self'", 'blob:', 'https:'],
+          mediaSrc: ["'self'", 'blob:', 'data:', 'https:'],
+          workerSrc: ["'self'", 'blob:'],
+          childSrc: ["'self'", 'blob:'],
           connectSrc: [
             "'self'",
+            'blob:',
+            'data:',
+            'https:',
             'ws:',
             'wss:',
-            'https://*.googleapis.com',
-            'https://*.firebaseio.com',
-            'https://*.firebaseapp.com',
-            'https://identitytoolkit.googleapis.com',
-            'https://securetoken.googleapis.com',
-            'https://challenges.cloudflare.com',
-            'https://api.themoviedb.org',
-            'https://image.tmdb.org',
           ],
           frameSrc: [
             "'self'",
             'https://vidsrc.sh',
             'https://*.vidsrc.sh',
+            'https://vidsrc.xyz',
+            'https://*.vidsrc.xyz',
             'https://vidlink.pro',
             'https://*.vidlink.pro',
             'https://www.2embed.cc',
@@ -361,6 +360,8 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
             'https://*.vidsrc.cc',
             'https://multiembed.mov',
             'https://*.multiembed.mov',
+            'https://embed.su',
+            'https://*.embed.su',
             'https://www.youtube.com',
             'https://www.youtube-nocookie.com',
             'https://challenges.cloudflare.com',
@@ -418,9 +419,12 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
     }),
   );
 
-  // Skip batas 16kb pada endpoint webhook Telegram (menggunakan parser 256kb khusus)
+  // Skip batas 16kb pada endpoint webhook Telegram serta body yang sudah diparse runtime serverless (Vercel)
   const defaultJsonParser = express.json({ limit: '16kb' });
   app.use((req, res, next) => {
+    if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) {
+      return next();
+    }
     if (req.path === '/api/telegram/webhook') return next();
     return defaultJsonParser(req, res, next);
   });
@@ -672,7 +676,7 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
     announcement: '',
     maintenanceMode: false,
     /** @type {'artplayer' | 'server1' | 'server2' | 'server3' | 'server4'} */
-    defaultServer: 'server1',
+    defaultServer: 'artplayer',
     liveChatEnabled: true,
     registrationOpen: true,
     autoFallbackServer: true,
@@ -1662,7 +1666,13 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
 
   function findSelectableUserByKey(key) {
     const all = collectSelectableUsers();
-    return all.find((u) => u.key === key) || null;
+    const direct = all.find((u) => u.key === key);
+    if (direct) return direct;
+    if (typeof key === 'string' && key.startsWith('t:')) {
+      const targetSid = key.slice(2);
+      return all.find((u) => u.csSessionId === targetSid || u.sessionId === targetSid) || null;
+    }
+    return null;
   }
 
   function buildUsersListView(page = 0) {
@@ -2891,31 +2901,50 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
           }
         } catch (err) {
           console.warn('[CS Telegram] Gagal memproses tombol interaktif:', err?.message || err);
+          await ctx.answerCallbackQuery({ text: '⚠️ Terjadi kendala sementara, silakan coba lagi.' }).catch(() => {});
         }
       });
 
-      // Jalankan long-polling di latar belakang hanya pada server persisten (non-serverless)
-      // Hapus webhook lama terlebih dahulu agar tidak terjadi bentrok HTTP 409 saat polling
+      // Jalankan long-polling tangguh dengan pemulihan otomatis jika terputus / 409 Conflict
       if (enablePolling) {
-        (async () => {
+        let pollingStopped = false;
+        const stopPollingGracefully = () => {
+          pollingStopped = true;
           try {
-            await telegramBot.api.deleteWebhook({ drop_pending_updates: false }).catch(() => {});
-            await ensureTelegramBotInitialized().catch(() => {});
-            telegramBotState.pollingActive = true;
-            telegramBotState.lastError = null;
-            await telegramBot.startPolling(undefined, {
-              timeout: 10,
-              allowedUpdates: ['message', 'callback_query'],
-              retry: true,
-              onError: (err) => {
-                telegramBotState.lastError = String(err?.message || err);
-                console.warn('[CS Telegram] Polling error:', telegramBotState.lastError);
-              },
-            });
-          } catch (err) {
-            telegramBotState.pollingActive = false;
-            telegramBotState.lastError = String(err?.message || err);
-            console.warn('[CS Telegram] Polling sementara terganggu:', telegramBotState.lastError);
+            telegramBot?.stop();
+          } catch {
+            // abaikan saat shutdown
+          }
+        };
+        process.once('SIGTERM', stopPollingGracefully);
+        process.once('SIGINT', stopPollingGracefully);
+
+        (async () => {
+          while (!pollingStopped) {
+            try {
+              await telegramBot.api.deleteWebhook({ drop_pending_updates: false }).catch(() => {});
+              await ensureTelegramBotInitialized().catch(() => {});
+              telegramBotState.pollingActive = true;
+              telegramBotState.lastError = null;
+              await telegramBot.startPolling(undefined, {
+                timeout: 15,
+                allowedUpdates: ['message', 'callback_query'],
+                retry: true,
+                maxConflictRetries: 6,
+                conflictRetryDelayMs: 3000,
+                onError: (err) => {
+                  telegramBotState.lastError = String(err?.message || err);
+                  console.warn('[CS Telegram] Polling error:', telegramBotState.lastError);
+                },
+              });
+              telegramBotState.pollingActive = false;
+            } catch (err) {
+              telegramBotState.pollingActive = false;
+              telegramBotState.lastError = String(err?.message || err);
+              console.warn('[CS Telegram] Polling sementara terganggu, mencoba sambung ulang:', telegramBotState.lastError);
+            }
+            if (pollingStopped) break;
+            await new Promise((r) => setTimeout(r, 5000));
           }
         })();
       }
@@ -2935,11 +2964,18 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
     message: { ok: false, error: 'Terlalu banyak pembaruan webhook.' },
   });
 
+  const webhookJsonParser = express.json({ limit: '256kb' });
+
   // POST /api/telegram/webhook — Endpoint resmi penerima update Telegram pada mode serverless (Vercel)
   app.post(
     '/api/telegram/webhook',
     telegramWebhookLimiter,
-    express.json({ limit: '256kb' }),
+    (req, res, next) => {
+      if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) {
+        return next();
+      }
+      return webhookJsonParser(req, res, next);
+    },
     async (req, res) => {
       if (!telegramBot || !telegramWebhookSecret) {
         return res.status(503).json({ ok: false, error: 'Bot Telegram belum dikonfigurasi.' });
@@ -3239,34 +3275,54 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
       let telegramDelivered = false;
       let systemNotice = null;
 
-      if (telegramBot && telegramAdminId) {
+      if (telegramBot && telegramAdminIds.size > 0) {
         if (isServerless && !telegramBotState.webhookRegistered) {
           void ensureTelegramWebhookRegistered(req);
         }
-        try {
-          const buttonUrl = getTelegramButtonUrl(safePageUrl);
-          const htmlCard = buildTelegramReportHtml({
-            sessionId,
-            userLabel,
-            category,
-            ip: clientIp,
-            geo: session.geo,
-            deviceSummary: `${session.os} / ${session.browser}`,
-            message: rawMessage,
-          });
-          const sent = await telegramBot.api.sendMessage({
-            chat_id: telegramAdminId,
-            text: htmlCard,
-            parse_mode: 'HTML',
-            link_preview_options: { is_disabled: true },
-            reply_markup: buildCsInlineKeyboard(sessionId, session.status, buttonUrl, false),
-          });
-          if (sent?.message_id) {
-            telegramMessageMap.set(sent.message_id, { sessionId, buttonUrl });
+        const buttonUrl = getTelegramButtonUrl(safePageUrl);
+        const htmlCard = buildTelegramReportHtml({
+          sessionId,
+          userLabel,
+          category,
+          ip: clientIp,
+          geo: session.geo,
+          deviceSummary: `${session.os} / ${session.browser}`,
+          message: rawMessage,
+        });
+
+        for (const targetAdminId of telegramAdminIds) {
+          try {
+            let sent;
+            try {
+              sent = await telegramBot.api.sendMessage({
+                chat_id: targetAdminId,
+                text: htmlCard,
+                parse_mode: 'HTML',
+                link_preview_options: { is_disabled: true },
+                reply_markup: buildCsInlineKeyboard(sessionId, session.status, buttonUrl, false),
+              });
+            } catch (firstErr) {
+              // Fallback aman apabila URL tombol ditolak oleh validator Telegram
+              if (buttonUrl) {
+                sent = await telegramBot.api.sendMessage({
+                  chat_id: targetAdminId,
+                  text: htmlCard,
+                  parse_mode: 'HTML',
+                  link_preview_options: { is_disabled: true },
+                  reply_markup: buildCsInlineKeyboard(sessionId, session.status, null, false),
+                });
+              } else {
+                throw firstErr;
+              }
+            }
+            if (sent?.message_id) {
+              telegramMessageMap.set(sent.message_id, { sessionId, buttonUrl });
+            }
+            telegramDelivered = true;
+          } catch (err) {
+            telegramBotState.lastError = String(err?.message || err);
+            console.warn('[CS Telegram] Gagal meneruskan pesan ke Admin:', telegramBotState.lastError);
           }
-          telegramDelivered = true;
-        } catch (err) {
-          console.warn('[CS Telegram] Gagal meneruskan pesan ke Admin:', err?.message || err);
         }
       }
 
@@ -3344,10 +3400,12 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
       tmdbConfigured: Boolean(getTmdbApiKey()),
       turnstileConfigured: Boolean(getTurnstileSecretKey()),
       telegramCsConfigured: Boolean(telegramBot && telegramAdminId),
+      telegramAdminCount: telegramAdminIds.size,
       telegramMode: telegramBotState.mode,
       telegramPollingActive: telegramBotState.pollingActive,
       telegramWebhookRegistered: telegramBotState.webhookRegistered,
       telegramBotUsername: telegramBotState.botUsername,
+      telegramLastError: telegramBotState.lastError ? telegramBotState.lastError.slice(0, 120) : null,
       onlineCount: activeVisitors.size,
       ...getPublicSiteControlPayload(),
     });

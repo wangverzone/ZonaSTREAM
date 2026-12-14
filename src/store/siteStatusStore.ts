@@ -39,7 +39,7 @@ export const useSiteStatusStore = create<SiteStatusState>((set) => ({
   announcement: '',
   maintenanceMode: false,
   csStatus: 'online',
-  defaultServer: 'server1',
+  defaultServer: 'artplayer',
   liveChatEnabled: true,
   registrationOpen: true,
   autoFallbackServer: true,
