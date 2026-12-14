@@ -1,0 +1,1936 @@
+Directory structure:
+└── getstream-fullstack-nextjs-whatsapp-clone/
+    ├── README.md
+    ├── CONTRIBUTING.md
+    ├── LICENSE
+    ├── middleware.ts
+    ├── next.config.js
+    ├── package.json
+    ├── postcss.config.js
+    ├── tailwind.config.js
+    ├── tsconfig.json
+    ├── .env.local.example
+    ├── .prettierrc
+    ├── app/
+    │   ├── globals.css
+    │   ├── layout.tsx
+    │   ├── page.tsx
+    │   ├── api/
+    │   │   └── create-user/
+    │   │       └── route.ts
+    │   ├── auth/
+    │   │   ├── callback/
+    │   │   │   └── route.ts
+    │   │   ├── sign-in/
+    │   │   │   └── route.ts
+    │   │   ├── sign-out/
+    │   │   │   └── route.ts
+    │   │   └── sign-up/
+    │   │       └── route.ts
+    │   ├── hooks/
+    │   │   ├── index.ts
+    │   │   └── useDraggable.ts
+    │   └── login/
+    │       ├── messages.tsx
+    │       └── page.tsx
+    ├── components/
+    │   ├── ChannelListHeader.tsx
+    │   ├── layout.css
+    │   ├── LogoutButton.tsx
+    │   ├── WhatsAppChat.tsx
+    │   ├── Channel/
+    │   │   ├── Channel.tsx
+    │   │   └── index.ts
+    │   ├── ChannelHeader/
+    │   │   ├── ChannelHeader.tsx
+    │   │   └── index.ts
+    │   ├── CreateCallButton/
+    │   │   ├── CreateCallButton.tsx
+    │   │   └── index.ts
+    │   ├── CustomEventComponent/
+    │   │   ├── CustomEventComponent.tsx
+    │   │   └── index.ts
+    │   ├── styles/
+    │   │   ├── _layout.scss
+    │   │   ├── CallPanel.scss
+    │   │   ├── ChannelPreview.scss
+    │   │   ├── index.scss
+    │   │   └── Sidebar.scss
+    │   └── Video/
+    │       ├── index.ts
+    │       └── Video.tsx
+    └── supabase/
+        ├── seed.sql
+        └── migrations/
+            └── 20230618024722_init.sql
+
+================================================
+FILE: README.md
+================================================
+![Building WhatsApp Clone0-1200x630px](https://github.com/GetStream/fullstack-nextjs-whatsapp-clone/assets/39677/b6ee4e13-86a9-4bb7-b5e5-e783db4c0886)
+
+# Fullstack WhatsApp clone using Next.js, Vercel and Supabase
+
+This project contains all the code to run the FullStack WhatsApp clone using Next.js and Supebase. The codebase was developed for an article series published on Stream's blog:
+
+- [Intro: Building a WhatsApp Clone with NextJS & Supabase](https://getstream.io/blog/whatsapp-nextjs/)
+- [Part 1: WhatsApp Web Clone Tutorial: User Authentication & Chat](https://getstream.io/blog/whatsapp-chat-authentication)
+- [Part 2:WhatsApp Web Clone Tutorial: Adding Video Call Functionality](https://getstream.io/blog/whatsapp-video-calling)
+- [Part 3: Code Tutorial: Deploying Our WhatsApp Web Clone Project](https://getstream.io/blog/whatsapp-app-hosting)
+
+The purpose of this repository is to demonstrate below:
+
+- Implementing UI elements by customizing existing Stream Chat and Stream Video components.
+- How to implement authorization using Supabase.
+- How to integrate Stream Video in a Stream Chat implementation.
+
+Built with `stream-chat` 10, `stream-chat-react` 15, `@stream-io/video-react-sdk` 1, `@stream-io/node-sdk` (server-side user tokens) and Next.js 15.
+
+To run this code, you need to have an active [Stream](https://getstream.io/chat/trial/) and [Supabase](https://database.new) account.
+
+<!-- ## ✍️ Technical Content -->
+
+<!-- If you're interested in the overall architecture, each layer, and Compose themes that are used in this project, check out **[Fullstack WhatsApp clone using Next.js and Vercel](https://getstream.io/blog/fullstack-whatsapp-clone-using-nextjs-and-vercel/)**. -->
+
+## How to use
+
+1. Create a [new Supabase project](https://database.new)
+1. Sign up for a [Stream trial account](https://getstream.io/chat/trial/)
+1. Rename `.env.local.example` to `.env.local`
+1. Update the values for `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from [your Supabase project's API settings](https://app.supabase.com/project/_/settings/api)
+1. Update the values for `NEXT_PUBLIC_REACT_APP_STREAM_KEY` and `REACT_APP_STREAM_SECRET` from [your Stream project's dashboard](https://dashboard.getstream.io/)
+1. Run `npm install`, then `npm run dev` to start the local development server
+
+The app doesn't create channels for you: it lists the `messaging` channels the signed-in user is a member of. Create one between two signed-up users (for example from the Stream dashboard's Chat Explorer), then click it in the list to open it.
+
+### Deploy your own instance
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FGetStream%2Ffullstack-nextjs-whatsapp-clone&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,NEXT_PUBLIC_REACT_APP_STREAM_KEY,REACT_APP_STREAM_SECRET&envDescription=This%20project%20requires%20credentials%20for%20Supabase's%20and%20Stream's%20APIs.&envLink=https%3A%2F%2Fgithub.com%2FGetStream%2Ffullstack-nextjs-whatsapp-clone)
+
+Make sure you have the Supabase and Stream credentials available when you want to deploy to Vercel. The deployment will ask for these environment values:
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `NEXT_PUBLIC_REACT_APP_STREAM_KEY`
+- `REACT_APP_STREAM_SECRET`
+
+https://github.com/GetStream/fullstack-nextjs-whatsapp-clone/assets/39677/bf4f9bc8-f3aa-4c01-9d61-0ab829e55fcb
+
+## 🛥 Stream Chat SDK
+
+**Fullstack WhatsApp clone using Next.js and Vercel** is built with **[Stream Chat SDK for React](https://getstream.io/chat/sdk/react?utm_source=Github&utm_medium=Github_Repo_Content_Ad&utm_content=Developer&utm_campaign=Github_Nov2023_Jeroen_WhatsAppReact&utm_term=DevRelOss)** to implement messaging systems. And **[Stream Video SDK for React](https://getstream.io/video/sdk/react/?utm_source=Github&utm_medium=Github_Repo_Content_Ad&utm_content=Developer&utm_campaign=Github_Nov2023_Jeroen_WhatsAppReact&utm_term=DevRelOss)** to implement video calling.
+If you’re interested in adding powerful In-App Messaging to your app, check out the **[React Chat Messaging Tutorial](https://getstream.io/chat/react-chat/tutorial/?utm_source=Github&utm_medium=Github_Repo_Content_Ad&utm_content=Developer&utm_campaign=Github_Nov2023_Jeroen_WhatsAppReact&utm_term=DevRelOss)**! And for video, check out the **[React Video Tutorials](https://getstream.io/video/sdk/react/#tutorials?utm_source=Github&utm_medium=Github_Repo_Content_Ad&utm_content=Developer&utm_campaign=Github_Nov2023_Jeroen_WhatsAppReact&utm_term=DevRelOss)**!
+
+## Related Information
+
+- [Stream Chat SDK](https://getstream.io/chat/sdk/react/)
+- [Stream Video SDK](https://getstream.io/video/sdk/react/)
+- [Supabase Auth and the Next.js App Router](https://github.com/supabase/supabase/tree/master/examples/auth/nextjs)
+- [Next.js Auth Helpers Docs](https://supabase.com/docs/guides/auth/auth-helpers/nextjs)
+
+## 🤝 Contribution
+
+Anyone can contribute and improve this project following the [Contributing Guideline](https://github.com/GetStream/fullstack-nextjs-whatsapp-clone/stargazers/blob/main/CONTRIBUTING.md).
+
+## Find this repository useful? 💙
+
+Support it by joining **[stargazers](https://github.com/GetStream/fullstack-nextjs-whatsapp-clone/stargazers)** for this repository. :star: <br>
+Also, follow **[maintainers](https://github.com/jeroenleenarts)** on GitHub for our next creations! 🤩
+
+# License
+
+```xml
+Copyright 2022 Stream.IO, Inc. All Rights Reserved.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+```
+
+
+
+================================================
+FILE: CONTRIBUTING.md
+================================================
+## How to contribute
+
+We'd love to accept your patches and contributions to this project. There are just a few small guidelines you need to follow.
+
+## Preparing a pull request for review
+
+Ensure your change is properly formatted by running:
+
+```bash
+npm run build
+```
+
+Please correct any failures before requesting a review.
+
+## Code reviews
+
+All submissions, including submissions by project members, require review. We use GitHub pull requests for this purpose. Consult [GitHub Help](https://docs.github.com/en/github/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests) for more information on using pull requests.
+
+
+
+================================================
+FILE: LICENSE
+================================================
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+1.  Definitions.
+
+    "License" shall mean the terms and conditions for use, reproduction,
+    and distribution as defined by Sections 1 through 9 of this document.
+
+    "Licensor" shall mean the copyright owner or entity authorized by
+    the copyright owner that is granting the License.
+
+    "Legal Entity" shall mean the union of the acting entity and all
+    other entities that control, are controlled by, or are under common
+    control with that entity. For the purposes of this definition,
+    "control" means (i) the power, direct or indirect, to cause the
+    direction or management of such entity, whether by contract or
+    otherwise, or (ii) ownership of fifty percent (50%) or more of the
+    outstanding shares, or (iii) beneficial ownership of such entity.
+
+    "You" (or "Your") shall mean an individual or Legal Entity
+    exercising permissions granted by this License.
+
+    "Source" form shall mean the preferred form for making modifications,
+    including but not limited to software source code, documentation
+    source, and configuration files.
+
+    "Object" form shall mean any form resulting from mechanical
+    transformation or translation of a Source form, including but
+    not limited to compiled object code, generated documentation,
+    and conversions to other media types.
+
+    "Work" shall mean the work of authorship, whether in Source or
+    Object form, made available under the License, as indicated by a
+    copyright notice that is included in or attached to the work
+    (an example is provided in the Appendix below).
+
+    "Derivative Works" shall mean any work, whether in Source or Object
+    form, that is based on (or derived from) the Work and for which the
+    editorial revisions, annotations, elaborations, or other modifications
+    represent, as a whole, an original work of authorship. For the purposes
+    of this License, Derivative Works shall not include works that remain
+    separable from, or merely link (or bind by name) to the interfaces of,
+    the Work and Derivative Works thereof.
+
+    "Contribution" shall mean any work of authorship, including
+    the original version of the Work and any modifications or additions
+    to that Work or Derivative Works thereof, that is intentionally
+    submitted to Licensor for inclusion in the Work by the copyright owner
+    or by an individual or Legal Entity authorized to submit on behalf of
+    the copyright owner. For the purposes of this definition, "submitted"
+    means any form of electronic, verbal, or written communication sent
+    to the Licensor or its representatives, including but not limited to
+    communication on electronic mailing lists, source code control systems,
+    and issue tracking systems that are managed by, or on behalf of, the
+    Licensor for the purpose of discussing and improving the Work, but
+    excluding communication that is conspicuously marked or otherwise
+    designated in writing by the copyright owner as "Not a Contribution."
+
+    "Contributor" shall mean Licensor and any individual or Legal Entity
+    on behalf of whom a Contribution has been received by Licensor and
+    subsequently incorporated within the Work.
+
+2.  Grant of Copyright License. Subject to the terms and conditions of
+    this License, each Contributor hereby grants to You a perpetual,
+    worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+    copyright license to reproduce, prepare Derivative Works of,
+    publicly display, publicly perform, sublicense, and distribute the
+    Work and such Derivative Works in Source or Object form.
+
+3.  Grant of Patent License. Subject to the terms and conditions of
+    this License, each Contributor hereby grants to You a perpetual,
+    worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+    (except as stated in this section) patent license to make, have made,
+    use, offer to sell, sell, import, and otherwise transfer the Work,
+    where such license applies only to those patent claims licensable
+    by such Contributor that are necessarily infringed by their
+    Contribution(s) alone or by combination of their Contribution(s)
+    with the Work to which such Contribution(s) was submitted. If You
+    institute patent litigation against any entity (including a
+    cross-claim or counterclaim in a lawsuit) alleging that the Work
+    or a Contribution incorporated within the Work constitutes direct
+    or contributory patent infringement, then any patent licenses
+    granted to You under this License for that Work shall terminate
+    as of the date such litigation is filed.
+
+4.  Redistribution. You may reproduce and distribute copies of the
+    Work or Derivative Works thereof in any medium, with or without
+    modifications, and in Source or Object form, provided that You
+    meet the following conditions:
+
+    (a) You must give any other recipients of the Work or
+    Derivative Works a copy of this License; and
+
+    (b) You must cause any modified files to carry prominent notices
+    stating that You changed the files; and
+
+    (c) You must retain, in the Source form of any Derivative Works
+    that You distribute, all copyright, patent, trademark, and
+    attribution notices from the Source form of the Work,
+    excluding those notices that do not pertain to any part of
+    the Derivative Works; and
+
+    (d) If the Work includes a "NOTICE" text file as part of its
+    distribution, then any Derivative Works that You distribute must
+    include a readable copy of the attribution notices contained
+    within such NOTICE file, excluding those notices that do not
+    pertain to any part of the Derivative Works, in at least one
+    of the following places: within a NOTICE text file distributed
+    as part of the Derivative Works; within the Source form or
+    documentation, if provided along with the Derivative Works; or,
+    within a display generated by the Derivative Works, if and
+    wherever such third-party notices normally appear. The contents
+    of the NOTICE file are for informational purposes only and
+    do not modify the License. You may add Your own attribution
+    notices within Derivative Works that You distribute, alongside
+    or as an addendum to the NOTICE text from the Work, provided
+    that such additional attribution notices cannot be construed
+    as modifying the License.
+
+    You may add Your own copyright statement to Your modifications and
+    may provide additional or different license terms and conditions
+    for use, reproduction, or distribution of Your modifications, or
+    for any such Derivative Works as a whole, provided Your use,
+    reproduction, and distribution of the Work otherwise complies with
+    the conditions stated in this License.
+
+5.  Submission of Contributions. Unless You explicitly state otherwise,
+    any Contribution intentionally submitted for inclusion in the Work
+    by You to the Licensor shall be under the terms and conditions of
+    this License, without any additional terms or conditions.
+    Notwithstanding the above, nothing herein shall supersede or modify
+    the terms of any separate license agreement you may have executed
+    with Licensor regarding such Contributions.
+
+6.  Trademarks. This License does not grant permission to use the trade
+    names, trademarks, service marks, or product names of the Licensor,
+    except as required for reasonable and customary use in describing the
+    origin of the Work and reproducing the content of the NOTICE file.
+
+7.  Disclaimer of Warranty. Unless required by applicable law or
+    agreed to in writing, Licensor provides the Work (and each
+    Contributor provides its Contributions) on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+    implied, including, without limitation, any warranties or conditions
+    of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+    PARTICULAR PURPOSE. You are solely responsible for determining the
+    appropriateness of using or redistributing the Work and assume any
+    risks associated with Your exercise of permissions under this License.
+
+8.  Limitation of Liability. In no event and under no legal theory,
+    whether in tort (including negligence), contract, or otherwise,
+    unless required by applicable law (such as deliberate and grossly
+    negligent acts) or agreed to in writing, shall any Contributor be
+    liable to You for damages, including any direct, indirect, special,
+    incidental, or consequential damages of any character arising as a
+    result of this License or out of the use or inability to use the
+    Work (including but not limited to damages for loss of goodwill,
+    work stoppage, computer failure or malfunction, or any and all
+    other commercial damages or losses), even if such Contributor
+    has been advised of the possibility of such damages.
+
+9.  Accepting Warranty or Additional Liability. While redistributing
+    the Work or Derivative Works thereof, You may choose to offer,
+    and charge a fee for, acceptance of support, warranty, indemnity,
+    or other liability obligations and/or rights consistent with this
+    License. However, in accepting such obligations, You may act only
+    on Your own behalf and on Your sole responsibility, not on behalf
+    of any other Contributor, and only if You agree to indemnify,
+    defend, and hold each Contributor harmless for any liability
+    incurred by, or claims asserted against, such Contributor by reason
+    of your accepting any such warranty or additional liability.
+
+END OF TERMS AND CONDITIONS
+
+APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+Copyright [yyyy] [name of copyright owner]
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+
+
+================================================
+FILE: middleware.ts
+================================================
+import { createMiddlewareClient } from '@supabase/auth-helpers-nextjs'
+import { NextResponse } from 'next/server'
+
+import type { NextRequest } from 'next/server'
+
+export async function middleware(req: NextRequest) {
+  const res = NextResponse.next()
+
+  // Create a Supabase client configured to use cookies
+  const supabase = createMiddlewareClient({ req, res })
+
+  // Refresh session if expired - required for Server Components
+  // https://supabase.com/docs/guides/auth/auth-helpers/nextjs#managing-session-with-middleware
+  await supabase.auth.getSession()
+
+  return res
+}
+
+
+
+================================================
+FILE: next.config.js
+================================================
+/** @type {import('next').NextConfig} */
+const nextConfig = {};
+
+module.exports = nextConfig;
+
+
+
+================================================
+FILE: package.json
+================================================
+{
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@stream-io/node-sdk": "^0.9.6",
+    "@stream-io/video-react-sdk": "^1.46.4",
+    "@supabase/auth-helpers-nextjs": "0.10.0",
+    "@supabase/supabase-js": "^2.76.1",
+    "autoprefixer": "^10.4.21",
+    "nanoid": "^5.1.6",
+    "next": "^15.5.9",
+    "postcss": "^8.5.6",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "sass": "^1.93.2",
+    "stream-chat": "^10.2.0",
+    "stream-chat-react": "^15.0.2",
+    "tailwindcss": "^3.4.18",
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0"
+  }
+}
+
+
+
+================================================
+FILE: postcss.config.js
+================================================
+module.exports = {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {},
+  },
+}
+
+
+
+================================================
+FILE: tailwind.config.js
+================================================
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  content: [
+    './app/**/*.{js,ts,jsx,tsx,mdx}',
+    './components/**/*.{js,ts,jsx,tsx,mdx}',
+  ],
+  theme: {
+    extend: {
+      colors: {
+        background: 'hsl(var(--background))',
+        foreground: 'hsl(var(--foreground))',
+        btn: {
+          background: 'hsl(var(--btn-background))',
+          'background-hover': 'hsl(var(--btn-background-hover))',
+        },
+        whatsappGreen: '#128C7E',
+        whatsappGreenDark: '#075E54',
+        whatsappGreenLight: '#25D366',
+        whatsappBlue: '#34B7F1',
+      },
+    },
+  },
+  plugins: [],
+};
+
+
+
+================================================
+FILE: tsconfig.json
+================================================
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "forceConsistentCasingInFileNames": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": ["./*"]
+    }
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "exclude": ["node_modules"]
+}
+
+
+
+================================================
+FILE: .env.local.example
+================================================
+# Update these with your Supabase details from your project settings > API
+# https://app.supabase.com/project/_/settings/api
+NEXT_PUBLIC_SUPABASE_URL=your-project-url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+
+# Update these with your Stream app's key and secret from https://dashboard.getstream.io/
+# The secret is only read server-side (app/api/create-user/route.ts); never expose it to the browser.
+NEXT_PUBLIC_REACT_APP_STREAM_KEY=your-stream-key
+REACT_APP_STREAM_SECRET=your-stream-secret
+
+
+
+================================================
+FILE: .prettierrc
+================================================
+{
+  "arrowParens": "always",
+  "printWidth": 80,
+  "trailingComma": "all",
+  "tabWidth": 2,
+  "singleQuote": true
+}
+
+
+
+================================================
+FILE: app/globals.css
+================================================
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import 'stream-chat-react/dist/css/index.css';
+
+@layer base {
+  :root {
+    --background: 200 20% 98%;
+    --btn-background: 200 10% 91%;
+    --btn-background-hover: 200 10% 89%;
+    --foreground: 200 50% 3%;
+
+    --whatsapp-green: #128c7e;
+    --whatsapp-greenDark: #075e54;
+    --whatsapp-greenLight: #25d366;
+    --whatsapp-blue: #34b7f1;
+
+    --background-header: #f0f2f5;
+    --background-base: #eae6df;
+    --icons-color: #54656f;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --background: 200 50% 3%;
+      --btn-background: 200 10% 9%;
+      --btn-background-hover: 200 10% 12%;
+      --foreground: 200 20% 96%;
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-foreground/20;
+  }
+}
+
+.animate-in {
+  animation: animateIn 0.3s ease 0.15s both;
+}
+
+@keyframes animateIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+body {
+  background: var(--background-base);
+}
+
+main {
+  position: relative;
+}
+
+.custom::before {
+  content: '';
+  position: absolute;
+  background: var(--whatsapp-green);
+  height: 11rem;
+  width: 100%;
+  top: 0;
+  z-index: -10;
+}
+
+.str-chat {
+  --str-chat__accent-primary: var(--whatsapp-green);
+  --str-chat__background-core-surface-subtle: #f5f5f5;
+  --str-chat__background-core-elevation-1: #fafafa;
+  --str-chat__chat-bg-outgoing: #e0f2f1;
+  --str-chat__background-core-highlight: #edf7f7;
+}
+
+
+
+================================================
+FILE: app/layout.tsx
+================================================
+import './globals.css';
+
+export const metadata = {
+  title: 'Whatsapp Clone',
+  description: 'Created and powered by Stream',
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="en">
+      <body>
+        <main className="min-h-screen flex flex-col items-center">
+          {children}
+        </main>
+      </body>
+    </html>
+  );
+}
+
+
+
+================================================
+FILE: app/page.tsx
+================================================
+import WhatsAppChat from '@/components/WhatsAppChat';
+import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
+import { cookies } from 'next/headers';
+import Link from 'next/link';
+
+export const dynamic = 'force-dynamic';
+
+export default async function Index() {
+  const supabase = createServerComponentClient({ cookies });
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  return (
+    <div className="w-full h-screen flex flex-col items-center px-8 pt-8 custom">
+      {!user && (
+        <nav className="w-full flex justify-center border-b border-b-foreground/10 h-16">
+          <div className="w-full max-w-4xl flex justify-end items-center p-3 text-sm text-foreground">
+            <div>
+              <Link
+                href="/login"
+                className="py-2 px-4 rounded-md no-underline bg-btn-background hover:bg-btn-background-hover"
+              >
+                Login
+              </Link>
+            </div>
+          </div>
+        </nav>
+      )}
+      {user && <WhatsAppChat user={user} />}
+    </div>
+  );
+}
+
+
+
+================================================
+FILE: app/api/create-user/route.ts
+================================================
+import { NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
+import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs';
+import { StreamClient } from '@stream-io/node-sdk';
+
+export const dynamic = 'force-dynamic';
+
+// tokens expire after an hour; the client's tokenProvider fetches a new one
+const TOKEN_VALIDITY_IN_SECONDS = 60 * 60;
+
+export async function POST() {
+  // 1 only a signed-in user gets a token, and only for their own user ID
+  const supabase = createRouteHandlerClient({ cookies });
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return NextResponse.json({ error: 'Not signed in' }, { status: 401 });
+  }
+
+  // 2 make sure the user exists on Stream's backend
+  const apiKey = process.env.NEXT_PUBLIC_REACT_APP_STREAM_KEY || 'Set API Key';
+  const apiSecret = process.env.REACT_APP_STREAM_SECRET || 'Set API Secret';
+  const client = new StreamClient(apiKey, apiSecret);
+
+  await client.upsertUsers([{ id: user.id }]);
+
+  // 3 generate a short-lived user token for the chat and video clients
+  const token = client.generateUserToken({
+    user_id: user.id,
+    validity_in_seconds: TOKEN_VALIDITY_IN_SECONDS,
+  });
+
+  return NextResponse.json({
+    userToken: token,
+  });
+}
+
+
+
+================================================
+FILE: app/auth/callback/route.ts
+================================================
+import { createRouteHandlerClient } from "@supabase/auth-helpers-nextjs";
+import { cookies } from "next/headers";
+import { NextResponse } from "next/server";
+
+export const dynamic = "force-dynamic";
+
+export async function GET(request: Request) {
+  // The `/auth/callback` route is required for the server-side auth flow implemented
+  // by the Auth Helpers package. It exchanges an auth code for the user's session.
+  // https://supabase.com/docs/guides/auth/auth-helpers/nextjs#managing-sign-in-with-code-exchange
+  const requestUrl = new URL(request.url);
+  const code = requestUrl.searchParams.get("code");
+
+  if (code) {
+    const supabase = createRouteHandlerClient({ cookies });
+    await supabase.auth.exchangeCodeForSession(code);
+  }
+
+  // URL to redirect to after sign in process completes
+  return NextResponse.redirect(requestUrl.origin);
+}
+
+
+
+================================================
+FILE: app/auth/sign-in/route.ts
+================================================
+import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs'
+import { cookies } from 'next/headers'
+import { NextResponse } from 'next/server'
+
+export const dynamic = 'force-dynamic'
+
+export async function POST(request: Request) {
+  const requestUrl = new URL(request.url)
+  const formData = await request.formData()
+  const email = String(formData.get('email'))
+  const password = String(formData.get('password'))
+  const supabase = createRouteHandlerClient({ cookies })
+
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  })
+
+  if (error) {
+    return NextResponse.redirect(
+      `${requestUrl.origin}/login?error=Could not authenticate user`,
+      {
+        // a 301 status is required to redirect from a POST to a GET route
+        status: 301,
+      }
+    )
+  }
+
+  return NextResponse.redirect(requestUrl.origin, {
+    // a 301 status is required to redirect from a POST to a GET route
+    status: 301,
+  })
+}
+
+
+
+================================================
+FILE: app/auth/sign-out/route.ts
+================================================
+import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs'
+import { cookies } from 'next/headers'
+import { NextResponse } from 'next/server'
+
+export const dynamic = 'force-dynamic'
+
+export async function POST(request: Request) {
+  const requestUrl = new URL(request.url)
+  const supabase = createRouteHandlerClient({ cookies })
+
+  await supabase.auth.signOut()
+
+  return NextResponse.redirect(`${requestUrl.origin}/login`, {
+    // a 301 status is required to redirect from a POST to a GET route
+    status: 301,
+  })
+}
+
+
+
+================================================
+FILE: app/auth/sign-up/route.ts
+================================================
+import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs'
+import { cookies } from 'next/headers'
+import { NextResponse } from 'next/server'
+
+export const dynamic = 'force-dynamic'
+
+export async function POST(request: Request) {
+  const requestUrl = new URL(request.url)
+  const formData = await request.formData()
+  const email = String(formData.get('email'))
+  const password = String(formData.get('password'))
+  const supabase = createRouteHandlerClient({ cookies })
+
+  const { error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: `${requestUrl.origin}/auth/callback`,
+    },
+  })
+
+  if (error) {
+    return NextResponse.redirect(
+      `${requestUrl.origin}/login?error=Could not authenticate user`,
+      {
+        // a 301 status is required to redirect from a POST to a GET route
+        status: 301,
+      }
+    )
+  }
+
+  return NextResponse.redirect(
+    `${requestUrl.origin}/login?message=Check email to continue sign in process`,
+    {
+      // a 301 status is required to redirect from a POST to a GET route
+      status: 301,
+    }
+  )
+}
+
+
+
+================================================
+FILE: app/hooks/index.ts
+================================================
+export * from './useDraggable';
+
+
+
+================================================
+FILE: app/hooks/useDraggable.ts
+================================================
+import { useEffect, useRef } from 'react';
+
+const throttle = <T>(fn: (arg: T) => void, delay: number) => {
+  let time = Date.now();
+
+  return (arg: T) => {
+    if (time + delay - Date.now() <= 0) {
+      fn(arg);
+      time = Date.now();
+    }
+  };
+};
+export const useDraggable = (element?: HTMLElement | null) => {
+  const dragStart = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    if (!element) return;
+
+    const handleMouseDown = (event: MouseEvent) => {
+      if (!(event.button === 0 && event.buttons === 1)) return;
+      const { left, top } = element.getBoundingClientRect();
+      dragStart.current = { x: event.clientX - left, y: event.clientY - top };
+    };
+
+    const handleMouseUp = () => {
+      document.removeEventListener('mousemove', handleDrag);
+      dragStart.current = null;
+    };
+    const handleDrag = (event: MouseEvent) => {
+      if (!dragStart.current) return;
+      const deltaX = event.pageX - dragStart.current.x;
+      const deltaY = event.pageY - dragStart.current.y;
+      element.style.left = deltaX + 'px';
+      element.style.top = deltaY + 'px';
+    };
+
+    element.addEventListener('mousedown', handleMouseDown);
+    document.addEventListener('mouseup', handleMouseUp);
+    document.addEventListener('mousemove', throttle(handleDrag, 100));
+
+    return () => {
+      element.removeEventListener('mousedown', handleMouseDown);
+      document.removeEventListener('mouseup', handleMouseUp);
+      document.removeEventListener('mousemove', handleDrag);
+    };
+  }, [element]);
+};
+
+
+
+================================================
+FILE: app/login/messages.tsx
+================================================
+'use client'
+
+import { useSearchParams } from 'next/navigation'
+
+export default function Messages() {
+  const searchParams = useSearchParams()
+  const error = searchParams.get('error')
+  const message = searchParams.get('message')
+  return (
+    <>
+      {error && (
+        <p className="mt-4 p-4 bg-neutral-900 text-neutral-300 text-center">
+          {error}
+        </p>
+      )}
+      {message && (
+        <p className="mt-4 p-4 bg-neutral-900 text-neutral-300 text-center">
+          {message}
+        </p>
+      )}
+    </>
+  )
+}
+
+
+
+================================================
+FILE: app/login/page.tsx
+================================================
+import Link from 'next/link';
+import { Suspense } from 'react';
+import Messages from './messages';
+
+export default function Login() {
+  return (
+    <div className="flex-1 flex flex-col w-full px-8 sm:max-w-md justify-center gap-2">
+      <Link
+        href="/"
+        className="absolute left-8 top-8 py-2 px-4 rounded-md no-underline text-foreground bg-btn-background hover:bg-btn-background-hover flex items-center group text-sm"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="mr-2 h-4 w-4 transition-transform group-hover:-translate-x-1"
+        >
+          <polyline points="15 18 9 12 15 6" />
+        </svg>{' '}
+        Back
+      </Link>
+
+      <form
+        className="flex-1 flex flex-col w-full justify-center gap-2 text-foreground"
+        action="/auth/sign-in"
+        method="post"
+      >
+        <label className="text-md text-black" htmlFor="email">
+          Email
+        </label>
+        <input
+          className="rounded-md px-4 py-2 bg-inherit border mb-6 text-black"
+          name="email"
+          placeholder="you@example.com"
+          required
+        />
+        <label className="text-md text-black" htmlFor="password">
+          Password
+        </label>
+        <input
+          className="rounded-md px-4 py-2 bg-inherit text-black border mb-6"
+          type="password"
+          name="password"
+          placeholder="••••••••"
+          required
+        />
+        <button className="bg-green-700 rounded px-4 py-2 text-white mb-2">
+          Sign In
+        </button>
+        <button
+          formAction="/auth/sign-up"
+          className="border border-gray-700 rounded px-4 py-2 text-black mb-2"
+        >
+          Sign Up
+        </button>
+        {/* Messages reads the search params, so it renders client-side */}
+        <Suspense>
+          <Messages />
+        </Suspense>
+      </form>
+    </div>
+  );
+}
+
+
+
+================================================
+FILE: components/ChannelListHeader.tsx
+================================================
+import { Avatar } from 'stream-chat-react';
+import './layout.css';
+import LogoutButton from './LogoutButton';
+
+// Prop-less: ChannelNavigation renders it from the `ChannelListHeader`
+// component override (see WhatsAppChat.tsx).
+export default function ChannelListHeader() {
+  return (
+    <div className="text-white flex items-center justify-between profile-row p-4">
+      <Avatar
+        imageUrl={
+          'https://images.pexels.com/photos/5378700/pexels-photo-5378700.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1'
+        }
+        size="xl"
+      />
+      <div className="flex items-center">
+        <button className="w-6 h-6">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            className="w-6 h-6"
+          >
+            <path
+              fillRule="evenodd"
+              d="M12 2.25c-2.429 0-4.817.178-7.152.521C2.87 3.061 1.5 4.795 1.5 6.741v6.018c0 1.946 1.37 3.68 3.348 3.97.877.129 1.761.234 2.652.316V21a.75.75 0 001.28.53l4.184-4.183a.39.39 0 01.266-.112c2.006-.05 3.982-.22 5.922-.506 1.978-.29 3.348-2.023 3.348-3.97V6.741c0-1.947-1.37-3.68-3.348-3.97A49.145 49.145 0 0012 2.25zM8.25 8.625a1.125 1.125 0 100 2.25 1.125 1.125 0 000-2.25zm2.625 1.125a1.125 1.125 0 112.25 0 1.125 1.125 0 01-2.25 0zm4.875-1.125a1.125 1.125 0 100 2.25 1.125 1.125 0 000-2.25z"
+              clipRule="evenodd"
+            />
+          </svg>
+        </button>
+        <LogoutButton />
+      </div>
+    </div>
+  );
+}
+
+
+
+================================================
+FILE: components/layout.css
+================================================
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+}
+body {
+  margin: 0;
+}
+#root {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  gap: 0;
+}
+
+.str-chat__channel-list {
+  width: 100%;
+}
+.str-chat__channel {
+  width: 100%;
+}
+.str-chat__thread {
+  width: 45%;
+}
+
+.profile-row {
+  justify-content: space-between;
+  background: var(--background-header);
+}
+
+.profile-row > div {
+  gap: 1rem;
+}
+
+.profile-row button {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--icons-color);
+}
+
+.profile-row img {
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.channel-list-container {
+  overflow-y: scroll;
+  /* keep the sidebar's width when the open channel has wide content */
+  flex-shrink: 0;
+}
+
+.whatsapp-system-message {
+  display: flex;
+  justify-content: center;
+  margin: 0.5rem 0;
+}
+
+.whatsapp-system-message > span {
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.5rem;
+  background: #ffffff;
+  color: var(--icons-color);
+  font-size: 0.8125rem;
+  box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+}
+
+
+
+================================================
+FILE: components/LogoutButton.tsx
+================================================
+export default function LogoutButton() {
+  return (
+    <form
+      action="/auth/sign-out"
+      method="post"
+      className="w-6 h-6 flex items-center"
+    >
+      <button>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          strokeWidth={1.5}
+          stroke="currentColor"
+          className="w-6 h-6"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"
+          />
+        </svg>
+      </button>
+    </form>
+  );
+}
+
+
+
+================================================
+FILE: components/WhatsAppChat.tsx
+================================================
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+
+import { ChannelPaginator, StreamChat } from 'stream-chat';
+import { ChannelNavigation, Chat, WithComponents } from 'stream-chat-react';
+import { ChatView } from 'stream-chat-react/slot-layout';
+import type { LayoutDescriptor } from 'stream-chat-react/slot-layout';
+
+import { Channel } from './Channel';
+import {
+  StreamTheme,
+  StreamVideo,
+  StreamVideoClient,
+} from '@stream-io/video-react-sdk';
+
+import { Video } from './Video';
+import '@stream-io/video-react-sdk/dist/css/styles.css';
+import './layout.css';
+import './styles/index.scss';
+
+import { User } from '@supabase/supabase-js';
+import ChannelListHeader from './ChannelListHeader';
+
+// our header replaces the channel list's default one
+const channelListOverrides = { ChannelListHeader };
+
+// one view with two slots: the open channel and a thread opened from it
+const layouts: LayoutDescriptor[] = [
+  { id: 'channels', slots: ['channel', 'thread'] },
+];
+
+export default function WhatsAppChat({ user }: { user: User }) {
+  const apiKey = process.env.NEXT_PUBLIC_REACT_APP_STREAM_KEY || 'Set API Key';
+  const userId = user.id;
+
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  const chatClient = StreamChat.getInstance(apiKey);
+  const [videoClient, setVideoClient] = useState<StreamVideoClient>();
+
+  // the channel list: messaging channels this user is a member of, most recent first
+  const paginator = useMemo(
+    () =>
+      new ChannelPaginator({
+        client: chatClient,
+        id: 'whatsapp-channels',
+        filters: { type: 'messaging', members: { $in: [userId] } },
+        sort: [{ direction: -1, field: 'last_message_at' }],
+      }),
+    [chatClient, userId],
+  );
+
+  useEffect(() => {
+    chatClient.channelManager.insertPaginator({ paginator });
+    return () => {
+      chatClient.channelManager.removePaginator(paginator);
+    };
+  }, [chatClient, paginator]);
+
+  useEffect(() => {
+    // the same user, as the video client expects it
+    const chatUser = { id: userId };
+
+    // Fetches a token for the signed-in user. The chat and video clients call
+    // it on connect and again whenever the token expires.
+    const tokenProvider = async () => {
+      const res = await fetch('/api/create-user', { method: 'POST' });
+      if (!res.ok) throw new Error(`Token request failed: ${res.status}`);
+      const response: { userToken: string } = await res.json();
+      return response.userToken;
+    };
+
+    const connect = async () => {
+      await chatClient.connectUser({ id: userId }, tokenProvider);
+
+      const _videoClient = new StreamVideoClient(apiKey);
+
+      await _videoClient.connectUser(chatUser, tokenProvider);
+
+      setVideoClient(_videoClient);
+
+      setIsLoading(false);
+    };
+
+    connect().catch((err) => console.error('Failed to connect', err));
+  }, [apiKey, chatClient, userId]);
+
+  return (
+    <>
+      {isLoading && (
+        <div className="text-white w-full flex items-center justify-center">
+          <p>Loading…</p>
+        </div>
+      )}
+      {!isLoading && videoClient && (
+        <div id="root">
+          <Chat client={chatClient}>
+            <StreamVideo client={videoClient}>
+              <StreamTheme as="main" className="main-container">
+                <ChatView
+                  layouts={layouts}
+                  views={{
+                    channels: (
+                      <>
+                        <div className="channel-list-container">
+                          <WithComponents overrides={channelListOverrides}>
+                            <ChannelNavigation />
+                          </WithComponents>
+                        </div>
+                        <Channel />
+                        <Video />
+                      </>
+                    ),
+                  }}
+                />
+              </StreamTheme>
+            </StreamVideo>
+          </Chat>
+        </div>
+      )}
+    </>
+  );
+}
+
+
+
+================================================
+FILE: components/Channel/Channel.tsx
+================================================
+import {
+  MessageComposer,
+  MessageList,
+  ThreadHeader,
+  WithComponents,
+} from 'stream-chat-react';
+import { ChannelSlot, ThreadSlot } from 'stream-chat-react/slot-layout';
+import { CustomEventComponent } from '../CustomEventComponent';
+import { ChannelHeader } from '../ChannelHeader';
+
+const overrides = { MessageSystem: CustomEventComponent };
+
+export const Channel = () => (
+  <WithComponents overrides={overrides}>
+    <ChannelSlot
+      slot="channel"
+      fallback={<p>Select a conversation to start chatting</p>}
+    >
+      <ChannelHeader />
+      <MessageList />
+      <MessageComposer focus />
+    </ChannelSlot>
+    <ThreadSlot slot="thread">
+      <ThreadHeader />
+      <MessageList />
+      <MessageComposer focus />
+    </ThreadSlot>
+  </WithComponents>
+);
+
+
+
+================================================
+FILE: components/Channel/index.ts
+================================================
+export * from './Channel';
+
+
+
+================================================
+FILE: components/ChannelHeader/ChannelHeader.tsx
+================================================
+import React from 'react';
+import type { ChannelStateData } from 'stream-chat';
+import {
+  asDynamicKey,
+  Avatar,
+  useChannel,
+  useChannelPreviewInfo,
+  useStateStore,
+  useTranslationContext,
+  WorkspaceNavigationBackButton,
+} from 'stream-chat-react';
+
+import { CreateCallButton } from '../CreateCallButton';
+
+// subtitle is a custom field, so declare it on the channel's custom data
+declare module 'stream-chat' {
+  interface CustomChannelData {
+    subtitle?: string;
+  }
+}
+
+export type ChannelHeaderProps = {
+  /** Manually set the image to render, defaults to the Channel image */
+  image?: string;
+  /** Show a little indicator that the Channel is live right now */
+  live?: boolean;
+  /** Set title manually */
+  title?: string;
+};
+
+const headerSelector = (state: ChannelStateData) => ({
+  data: state.data,
+  memberCount: state.memberCount,
+  watcherCount: state.watcherCount,
+});
+
+const UnMemoizedChannelHeader = (props: ChannelHeaderProps) => {
+  const { image: overrideImage, live, title: overrideTitle } = props;
+
+  const channel = useChannel();
+  const { data, memberCount, watcherCount } = useStateStore(
+    channel.state,
+    headerSelector,
+  );
+  const { t } = useTranslationContext();
+  const { displayImage, displayTitle } = useChannelPreviewInfo({
+    channel,
+    overrideImage,
+    overrideTitle,
+  });
+
+  const subtitle = data?.custom?.subtitle;
+
+  // v15's header is a three-column grid: start, data and end
+  return (
+    <div className="str-chat__channel-header">
+      <div className="str-chat__channel-header__start">
+        <WorkspaceNavigationBackButton />
+        <Avatar
+          imageUrl={displayImage}
+          userName={displayTitle}
+          size={channel?.type === 'commerce' ? '2xl' : 'lg'}
+        />
+      </div>
+      <div className="str-chat__channel-header__data">
+        <div className="str-chat__channel-header__data__title">
+          {displayTitle}{' '}
+          {live && <span>{t(asDynamicKey('live'), 'live')}</span>}
+        </div>
+        {subtitle && (
+          <div className="str-chat__channel-header__data__subtitle">
+            {subtitle}
+          </div>
+        )}
+        <div className="str-chat__channel-header__data__subtitle">
+          {!live && !!memberCount && memberCount > 0 && (
+            <>
+              {t(
+                'channelHeader.online.members.label',
+                '{{ memberCount }} members',
+                { memberCount },
+              )}
+              ,{' '}
+            </>
+          )}
+          {t('channelHeader.online.online.label', '{{ watcherCount }} online', {
+            watcherCount,
+          })}
+        </div>
+      </div>
+      <div className="str-chat__channel-header__end">
+        <CreateCallButton />
+      </div>
+    </div>
+  );
+};
+
+/**
+ * The ChannelHeader component renders some basic information about a Channel.
+ */
+export const ChannelHeader = React.memo(
+  UnMemoizedChannelHeader,
+) as typeof UnMemoizedChannelHeader;
+
+
+
+================================================
+FILE: components/ChannelHeader/index.ts
+================================================
+export * from './ChannelHeader';
+
+
+
+================================================
+FILE: components/CreateCallButton/CreateCallButton.tsx
+================================================
+import { useCallback } from 'react';
+import {
+  MemberRequest,
+  useStreamVideoClient,
+} from '@stream-io/video-react-sdk';
+import { useChannel } from 'stream-chat-react';
+import { customAlphabet } from 'nanoid';
+
+const nanoid = customAlphabet(
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',
+  10,
+);
+
+export function meetingId(length = 12) {
+  return nanoid(length);
+}
+export const CreateCallButton = () => {
+  const videoClient = useStreamVideoClient();
+  const channel = useChannel();
+
+  const createCall = useCallback(() => {
+    videoClient
+      ?.call('default', meetingId())
+      .getOrCreate({
+        ring: true,
+        data: {
+          custom: {
+            channelCid: channel.cid,
+          },
+          members: Object.values(channel.state.members).map<MemberRequest>(
+            (member) => ({
+              user_id: member.user_id!,
+            }),
+          ),
+        },
+      })
+      .then((call) => {
+        console.log('call', call);
+      });
+  }, [videoClient, channel]);
+
+  const disableCreateCall = !videoClient;
+  return (
+    <button
+      className="rmc__button rmc__button--green"
+      disabled={disableCreateCall}
+      onClick={createCall}
+    >
+      <span>Start a call</span>
+    </button>
+  );
+};
+
+
+
+================================================
+FILE: components/CreateCallButton/index.ts
+================================================
+export * from './CreateCallButton';
+
+
+
+================================================
+FILE: components/CustomEventComponent/CustomEventComponent.tsx
+================================================
+import type { EventComponentProps } from 'stream-chat-react';
+
+/**
+ * Renders system messages (e.g. "Jane joined the chat") as a centered pill,
+ * the way WhatsApp shows them. Passed to the SDK as the `MessageSystem`
+ * component override in `components/Channel/Channel.tsx`.
+ */
+export const CustomEventComponent = ({ message }: EventComponentProps) => {
+  if (message.type !== 'system' || !message.text) return null;
+
+  return (
+    <div className="whatsapp-system-message" data-testid="message-system">
+      <span>{message.text}</span>
+    </div>
+  );
+};
+
+
+
+================================================
+FILE: components/CustomEventComponent/index.ts
+================================================
+export * from './CustomEventComponent';
+
+
+
+================================================
+FILE: components/styles/_layout.scss
+================================================
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu',
+  'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+}
+
+html,
+body {
+  margin: unset;
+  padding: unset;
+  height: 100%;
+  width: 100%;
+}
+
+#root, .main-container {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+
+
+.str-chat-channel-list {
+  position: fixed;
+  z-index: 1;
+  width: 0;
+
+  &--open {
+    width: 100%;
+  }
+}
+
+.str-chat-channel {
+  width: 100%;
+}
+
+.str-chat__thread {
+  width: 100%;
+  height: 100%;
+  position: fixed;
+  z-index: 1;
+}
+
+.str-chat__channel-header .str-chat__header-hamburger {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+
+  svg {
+    width: 25px;
+    height: 25px;
+  }
+
+  &:hover {
+    svg path {
+      fill: var(--primary-color);
+    }
+  }
+}
+
+@media screen and (min-width: 768px) {
+  .str-chat-channel-list {
+    width: 100%;
+    max-width: 420px;
+    position: initial;
+    z-index: 0;
+  }
+
+  .str-chat__thread {
+    position: initial;
+    z-index: 0;
+  }
+
+  .str-chat__channel-header .str-chat__header-hamburger {
+    display: none;
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  .str-chat__thread {
+    width: 45%;
+  }
+
+  .str-chat__channel-header .str-chat__header-hamburger {
+    display: none;
+  }
+}
+
+
+
+
+================================================
+FILE: components/styles/CallPanel.scss
+================================================
+.rmc__call-panel-wrapper {
+  position: absolute;
+  top: 60px;
+  right: 20px;
+}
+
+.str-video__call-panel {
+  height: 350px;
+
+  .rmc__active-call-controls {
+    bottom: 10px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .str-video__call-controls__button--variant-danger {
+    height: fit-content;
+  }
+
+  .str-video__participant,
+  .str-video__video-container {
+    display: flex;
+  }
+}
+
+.str-video__participant_details,
+.str-video__notification {
+  color: #fff;
+}
+
+
+
+================================================
+FILE: components/styles/ChannelPreview.scss
+================================================
+.rmc__channel-preview__call-controls {
+    display: flex;
+    gap: 0.5rem;
+
+  .str-video__call-controls__button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+
+    .str-video__icon--call-accept {
+      width: 10px;
+      height: 10px;
+    }
+
+    .str-video__icon--call-end {
+      width: 12px;
+      height: 12px;
+    }
+  }
+}
+
+
+
+================================================
+FILE: components/styles/index.scss
+================================================
+// The chat stylesheet is imported once, in app/globals.css, before the WhatsApp
+// theme overrides. Next.js drops the `layer()` modifier from CSS imports, so a
+// second copy here would load after those overrides and reset them.
+
+@import '@stream-io/video-react-sdk/dist/css/styles.css'
+  layer(default-video-sdk);
+
+@import 'layout';
+@import './CallPanel.scss';
+@import './ChannelPreview.scss';
+@import './Sidebar.scss';
+
+
+
+================================================
+FILE: components/styles/Sidebar.scss
+================================================
+#sidebar {
+  display: flex;
+  flex-direction: column;
+  border-inline-end: var(--str-chat__channel-list-border-inline-end);
+
+  .str-chat__channel-list {
+    border: none;
+  }
+
+  .rmc__button--logout {
+    svg {
+      rotate: 180deg;
+    }
+  }
+}
+
+#sidebar-footer {
+  display: flex;
+  width: 100%;
+  padding: 0.5rem;
+}
+
+
+
+================================================
+FILE: components/Video/index.ts
+================================================
+export * from './Video';
+
+
+
+================================================
+FILE: components/Video/Video.tsx
+================================================
+import { StreamCall, useCalls } from '@stream-io/video-react-sdk';
+
+import {
+  CallingState,
+  CancelCallButton,
+  PaginatedGridLayout,
+  RingingCall,
+  ScreenShareButton,
+  SpeakingWhileMutedNotification,
+  ToggleAudioPublishingButton,
+  ToggleVideoPublishingButton,
+  useCall,
+  useCallStateHooks,
+} from '@stream-io/video-react-sdk';
+import { useChatContext, useWorkspaceNavigation } from 'stream-chat-react';
+import { useEffect, useRef, useState } from 'react';
+import { useDraggable } from '../../app/hooks';
+
+const CallPanel = () => {
+  const call = useCall();
+  const { useCallCallingState, useCallCustomData } = useCallStateHooks();
+  const callingState = useCallCallingState();
+  const customData = useCallCustomData();
+  const { client } = useChatContext();
+  const { isChannelActive, openChannel } = useWorkspaceNavigation();
+  const [panelElement, setPanelElement] = useState<HTMLDivElement | null>(null);
+  useDraggable(panelElement);
+
+  // Once the call is joined, open the chat channel it was started from, so
+  // the person who accepted it lands in the conversation. Only once per call,
+  // so the user can still navigate to other channels during the call.
+  const channelCid: string | undefined = customData.channelCid;
+  const openedCallChannel = useRef(false);
+  useEffect(() => {
+    if (callingState !== CallingState.JOINED || openedCallChannel.current) return;
+    openedCallChannel.current = true;
+    if (!channelCid || isChannelActive(channelCid)) return;
+
+    const [type, id] = channelCid.split(':');
+    // returns the instance the channel list already loaded, if there is one
+    const channel = client.channel(type, id);
+    // the channel slot renders an initialized channel; it does not query
+    (channel.initialized ? Promise.resolve() : channel.watch())
+      .then(() => openChannel(channel))
+      .catch((err) => console.error('Could not open the call channel', err));
+  }, [callingState, channelCid, client, isChannelActive, openChannel]);
+
+  if (!call) return null;
+
+  // Incoming and outgoing rings are shown whatever channel is open: v15 opens
+  // no channel on load, so gating on the active channel would hide them.
+  if (callingState === CallingState.JOINED) {
+    return (
+      <div
+        className="str-video__call-panel rmc__call-panel-wrapper"
+        ref={setPanelElement}
+      >
+        <PaginatedGridLayout groupSize={4} />
+        <div className="rmc__active-call-controls">
+          <ScreenShareButton />
+          <SpeakingWhileMutedNotification>
+            <ToggleAudioPublishingButton />
+          </SpeakingWhileMutedNotification>
+          <ToggleVideoPublishingButton />
+          <CancelCallButton />
+        </div>
+      </div>
+    );
+  } else if (
+    [CallingState.RINGING, CallingState.JOINING].includes(callingState)
+  ) {
+    return (
+      <div className="rmc__call-panel-wrapper" ref={setPanelElement}>
+        <RingingCall />
+      </div>
+    );
+  }
+
+  return null;
+};
+
+export const Video = () => {
+  const calls = useCalls();
+  return (
+    <>
+      {calls.map((call) => (
+        <StreamCall call={call} key={call.cid}>
+          <CallPanel />
+        </StreamCall>
+      ))}
+    </>
+  );
+};
+
+
+
+================================================
+FILE: supabase/seed.sql
+================================================
+insert into todos(title)
+values
+  ('Create Supabase project'),
+  ('Create Next.js app from Supabase Starter template'),
+  ('Keep building cool stuff!');
+
+
+
+================================================
+FILE: supabase/migrations/20230618024722_init.sql
+================================================
+create table if not exists todos (
+  id uuid default gen_random_uuid() primary key,
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null,
+  title text,
+  is_complete boolean default false,
+  user_id uuid references auth.users default auth.uid()
+);
+
+-- Set up Row Level Security (RLS)
+-- See https://supabase.com/docs/guides/auth/row-level-security for more details.
+alter table todos
+  enable row level security;
+
+create policy "Authenticated users can select todos" on todos
+  for select to authenticated using (true);
+
+create policy "Authenticated users can insert their own todos" on todos
+  for insert to authenticated with check (auth.uid() = user_id);
+
+

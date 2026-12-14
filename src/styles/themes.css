@@ -1,0 +1,513 @@
+/* Exact Sora / NextUI v2 + 40-Theme HSL Design Tokens */
+:root,
+.light {
+  color-scheme: light;
+  --theme-background: 0 0% 100%;
+  --theme-background-body: 0 0% 97%;
+  --theme-background-title-bar: 0 0% 95%;
+  --theme-foreground: 202 24% 9%;
+  --theme-divider: 0 0% 7% / 0.15;
+  --theme-border: 240 5% 84%;
+  --theme-focus: 212 100% 48%;
+  --theme-overlay: 0 0% 0%;
+
+  --theme-content1: 0 0% 100%;
+  --theme-content1-foreground: 202 24% 9%;
+  --theme-content2: 240 5% 96%;
+  --theme-content2-foreground: 240 4% 16%;
+  --theme-content3: 240 6% 90%;
+  --theme-content3-foreground: 240 5% 26%;
+  --theme-content4: 240 5% 84%;
+  --theme-content4-foreground: 240 5% 34%;
+
+  --theme-default-50: 0 0% 98%;
+  --theme-default-100: 240 5% 96%;
+  --theme-default-200: 240 6% 90%;
+  --theme-default-300: 240 5% 84%;
+  --theme-default-400: 240 5% 65%;
+  --theme-default-500: 240 4% 46%;
+  --theme-default-600: 240 5% 34%;
+  --theme-default-700: 240 5% 26%;
+  --theme-default-800: 240 4% 16%;
+  --theme-default-900: 240 6% 10%;
+  --theme-default: 240 5% 84%;
+  --theme-default-foreground: 0 0% 0%;
+
+  --theme-primary-50: 212 92% 95%;
+  --theme-primary-100: 212 92% 86%;
+  --theme-primary-200: 212 92% 76%;
+  --theme-primary-300: 212 92% 66%;
+  --theme-primary-400: 212 92% 57%;
+  --theme-primary-500: 212 100% 48%;
+  --theme-primary-600: 212 100% 38%;
+  --theme-primary-700: 212 100% 29%;
+  --theme-primary-800: 212 100% 19%;
+  --theme-primary-900: 212 100% 10%;
+  --theme-primary: 212 100% 48%;
+  --theme-primary-foreground: 0 0% 100%;
+
+  --theme-secondary-50: 270 62% 95%;
+  --theme-secondary-100: 270 60% 88%;
+  --theme-secondary-200: 270 59% 78%;
+  --theme-secondary-300: 270 59% 68%;
+  --theme-secondary-400: 270 59% 58%;
+  --theme-secondary-500: 270 67% 47%;
+  --theme-secondary-600: 270 67% 38%;
+  --theme-secondary-700: 270 67% 29%;
+  --theme-secondary-800: 270 67% 19%;
+  --theme-secondary-900: 270 67% 10%;
+  --theme-secondary: 270 67% 47%;
+  --theme-secondary-foreground: 0 0% 100%;
+
+  --theme-success: 146 80% 44%;
+  --theme-success-foreground: 0 0% 0%;
+  --theme-warning: 37 91% 55%;
+  --theme-warning-foreground: 0 0% 0%;
+  --theme-danger: 339 90% 51%;
+  --theme-danger-foreground: 0 0% 100%;
+
+  --theme-radius-small: 8px;
+  --theme-radius-medium: 12px;
+  --theme-radius-large: 14px;
+  --theme-rounded-base: 0.25rem;
+}
+
+.dark {
+  color-scheme: dark;
+  --theme-background: 240 17% 2%;
+  --theme-background-body: 240 17% 2%;
+  --theme-background-title-bar: 240 14% 4%;
+  --theme-foreground: 240 5% 96%;
+  --theme-divider: 0 0% 100% / 0.08;
+  --theme-border: 240 8% 14%;
+  --theme-focus: 347 77% 50%;
+  --theme-overlay: 0 0% 0%;
+
+  --theme-content1: 240 12% 6%;
+  --theme-content1-foreground: 0 0% 98%;
+  --theme-content2: 240 10% 9.5%;
+  --theme-content2-foreground: 240 5% 94%;
+  --theme-content3: 240 8% 14%;
+  --theme-content3-foreground: 240 5% 88%;
+  --theme-content4: 240 6% 20%;
+  --theme-content4-foreground: 240 5% 80%;
+
+  --theme-default-50: 240 8% 8%;
+  --theme-default-100: 240 7% 12%;
+  --theme-default-200: 240 6% 18%;
+  --theme-default-300: 240 5% 25%;
+  --theme-default-400: 240 5% 42%;
+  --theme-default-500: 240 5% 62%;
+  --theme-default-600: 240 5% 78%;
+  --theme-default-700: 240 6% 88%;
+  --theme-default-800: 240 5% 94%;
+  --theme-default-900: 0 0% 98%;
+  --theme-default: 240 6% 18%;
+  --theme-default-foreground: 0 0% 98%;
+
+  /* Luxury Crimson-Orange Cinema Primary */
+  --theme-primary-50: 347 77% 10%;
+  --theme-primary-100: 347 77% 18%;
+  --theme-primary-200: 347 77% 28%;
+  --theme-primary-300: 347 77% 38%;
+  --theme-primary-400: 347 77% 46%;
+  --theme-primary-500: 347 77% 50%;
+  --theme-primary-600: 14 90% 54%;
+  --theme-primary-700: 24 95% 58%;
+  --theme-primary-800: 24 95% 74%;
+  --theme-primary-900: 24 95% 90%;
+  --theme-primary: 347 77% 50%;
+  --theme-primary-foreground: 0 0% 100%;
+
+  --theme-secondary: 24 95% 53%;
+  --theme-secondary-foreground: 0 0% 100%;
+  --theme-success: 146 72% 45%;
+  --theme-success-foreground: 0 0% 0%;
+  --theme-warning: 37 92% 55%;
+  --theme-warning-foreground: 0 0% 0%;
+  --theme-danger: 347 84% 52%;
+  --theme-danger-foreground: 0 0% 100%;
+}
+
+/* Light color variants */
+.light-red { --theme-primary: 339 90% 51%; --theme-primary-500: 339 90% 51%; --theme-primary-700: 339 90% 34%; --theme-focus: 339 90% 51%; }
+.light-yellow { --theme-primary: 37 91% 50%; --theme-primary-500: 37 91% 50%; --theme-primary-700: 37 91% 35%; --theme-primary-foreground: 0 0% 0%; --theme-focus: 37 91% 50%; }
+.light-green { --theme-primary: 146 80% 40%; --theme-primary-500: 146 80% 40%; --theme-primary-700: 146 80% 26%; --theme-focus: 146 80% 40%; }
+.light-cyan { --theme-primary: 189 94% 43%; --theme-primary-500: 189 94% 43%; --theme-primary-700: 189 94% 28%; --theme-focus: 189 94% 43%; }
+.light-purple { --theme-primary: 270 67% 47%; --theme-primary-500: 270 67% 47%; --theme-primary-700: 270 67% 30%; --theme-focus: 270 67% 47%; }
+.light-pink { --theme-primary: 330 81% 60%; --theme-primary-500: 330 81% 60%; --theme-primary-700: 330 81% 38%; --theme-focus: 330 81% 60%; }
+
+/* Dark color variants (inherit dark tokens + override primary) */
+.dark-red, .dark-yellow, .dark-green, .dark-cyan, .dark-purple, .dark-pink {
+  color-scheme: dark;
+  --theme-background: 0 0% 0%;
+  --theme-background-body: 240 6% 7%;
+  --theme-background-title-bar: 240 6% 9%;
+  --theme-foreground: 210 6% 93%;
+  --theme-divider: 0 0% 100% / 0.15;
+  --theme-border: 240 4% 20%;
+  --theme-content1: 240 6% 10%;
+  --theme-content1-foreground: 0 0% 98%;
+  --theme-content2: 240 4% 16%;
+  --theme-content2-foreground: 240 5% 96%;
+  --theme-content3: 240 5% 26%;
+  --theme-content3-foreground: 240 6% 90%;
+  --theme-content4: 240 5% 34%;
+  --theme-content4-foreground: 240 5% 84%;
+  --theme-default-50: 240 6% 10%;
+  --theme-default-100: 240 4% 16%;
+  --theme-default-200: 240 5% 26%;
+  --theme-default-300: 240 5% 34%;
+  --theme-default-400: 240 4% 46%;
+  --theme-default-500: 240 5% 65%;
+  --theme-default-600: 240 5% 84%;
+  --theme-default-700: 240 6% 90%;
+  --theme-default-800: 240 5% 96%;
+  --theme-default-900: 0 0% 98%;
+  --theme-default: 240 5% 26%;
+  --theme-default-foreground: 0 0% 100%;
+}
+.dark-red { --theme-primary: 339 90% 51%; --theme-primary-500: 339 90% 51%; --theme-primary-700: 339 90% 70%; --theme-focus: 339 90% 51%; }
+.dark-yellow { --theme-primary: 37 91% 55%; --theme-primary-500: 37 91% 55%; --theme-primary-700: 37 91% 72%; --theme-primary-foreground: 0 0% 0%; --theme-focus: 37 91% 55%; }
+.dark-green { --theme-primary: 146 80% 44%; --theme-primary-500: 146 80% 44%; --theme-primary-700: 146 80% 65%; --theme-primary-foreground: 0 0% 0%; --theme-focus: 146 80% 44%; }
+.dark-cyan { --theme-primary: 189 94% 43%; --theme-primary-500: 189 94% 43%; --theme-primary-700: 189 94% 68%; --theme-primary-foreground: 0 0% 0%; --theme-focus: 189 94% 43%; }
+.dark-purple { --theme-primary: 270 59% 58%; --theme-primary-500: 270 59% 58%; --theme-primary-700: 270 59% 74%; --theme-focus: 270 59% 58%; }
+.dark-pink { --theme-primary: 330 81% 60%; --theme-primary-500: 330 81% 60%; --theme-primary-700: 330 81% 76%; --theme-focus: 330 81% 60%; }
+
+/* 26 Custom DaisyUI-inspired Sora Themes */
+.cupcake {
+  --theme-background: 24 33% 97%;
+  --theme-background-body: 24 25% 94%;
+  --theme-foreground: 260 20% 22%;
+  --theme-content1: 24 33% 98%;
+  --theme-content2: 24 20% 92%;
+  --theme-content3: 24 15% 86%;
+  --theme-default: 24 18% 88%;
+  --theme-default-100: 24 22% 93%;
+  --theme-default-200: 24 18% 87%;
+  --theme-primary: 183 47% 59%;
+  --theme-primary-foreground: 260 20% 18%;
+  --theme-secondary: 338 71% 78%;
+  --theme-secondary-foreground: 260 20% 18%;
+}
+
+.bumblebee {
+  --theme-background: 0 0% 100%;
+  --theme-background-body: 48 33% 96%;
+  --theme-foreground: 240 10% 10%;
+  --theme-content1: 48 40% 98%;
+  --theme-content2: 48 30% 92%;
+  --theme-primary: 47 96% 53%;
+  --theme-primary-foreground: 0 0% 0%;
+  --theme-secondary: 41 96% 50%;
+  --theme-secondary-foreground: 0 0% 0%;
+}
+
+.emerald {
+  --theme-background: 0 0% 100%;
+  --theme-background-body: 150 20% 96%;
+  --theme-foreground: 219 20% 24%;
+  --theme-content1: 0 0% 100%;
+  --theme-content2: 150 18% 93%;
+  --theme-primary: 141 50% 60%;
+  --theme-primary-foreground: 219 20% 15%;
+  --theme-secondary: 219 96% 60%;
+}
+
+.corporate {
+  --theme-background: 0 0% 100%;
+  --theme-background-body: 210 20% 96%;
+  --theme-foreground: 222 14% 12%;
+  --theme-content1: 0 0% 100%;
+  --theme-content2: 210 16% 93%;
+  --theme-primary: 227 98% 64%;
+  --theme-secondary: 215 16% 55%;
+}
+
+.synthwave {
+  color-scheme: dark;
+  --theme-background: 254 46% 12%;
+  --theme-background-body: 254 49% 9%;
+  --theme-foreground: 277 65% 92%;
+  --theme-divider: 277 50% 80% / 0.16;
+  --theme-content1: 254 42% 16%;
+  --theme-content2: 254 38% 22%;
+  --theme-content3: 254 34% 28%;
+  --theme-default: 254 36% 24%;
+  --theme-default-100: 254 40% 18%;
+  --theme-default-200: 254 36% 25%;
+  --theme-default-foreground: 277 65% 94%;
+  --theme-primary: 321 70% 69%;
+  --theme-primary-foreground: 254 46% 10%;
+  --theme-secondary: 197 87% 65%;
+  --theme-secondary-foreground: 254 46% 10%;
+}
+
+.retro {
+  --theme-background: 45 47% 80%;
+  --theme-background-body: 45 43% 74%;
+  --theme-foreground: 28 30% 18%;
+  --theme-content1: 45 45% 84%;
+  --theme-content2: 45 38% 76%;
+  --theme-default: 45 34% 70%;
+  --theme-default-100: 45 40% 78%;
+  --theme-primary: 3 74% 76%;
+  --theme-primary-foreground: 28 30% 14%;
+  --theme-secondary: 145 27% 72%;
+}
+
+.cyberpunk {
+  --theme-background: 56 100% 50%;
+  --theme-background-body: 56 96% 45%;
+  --theme-foreground: 0 0% 8%;
+  --theme-content1: 56 95% 58%;
+  --theme-content2: 56 90% 48%;
+  --theme-default: 56 85% 42%;
+  --theme-primary: 345 100% 73%;
+  --theme-primary-foreground: 0 0% 5%;
+  --theme-secondary: 195 80% 70%;
+}
+
+.valentine {
+  --theme-background: 318 46% 89%;
+  --theme-background-body: 318 42% 84%;
+  --theme-foreground: 332 45% 24%;
+  --theme-content1: 318 48% 93%;
+  --theme-content2: 318 38% 86%;
+  --theme-primary: 353 74% 67%;
+  --theme-secondary: 254 86% 77%;
+}
+
+.halloween {
+  color-scheme: dark;
+  --theme-background: 0 0% 11%;
+  --theme-background-body: 0 0% 8%;
+  --theme-foreground: 0 0% 94%;
+  --theme-divider: 0 0% 100% / 0.14;
+  --theme-content1: 0 0% 15%;
+  --theme-content2: 0 0% 20%;
+  --theme-default: 0 0% 24%;
+  --theme-default-100: 0 0% 17%;
+  --theme-default-foreground: 0 0% 96%;
+  --theme-primary: 32 89% 52%;
+  --theme-primary-foreground: 0 0% 8%;
+  --theme-secondary: 271 46% 42%;
+}
+
+.garden {
+  --theme-background: 0 4% 91%;
+  --theme-background-body: 0 4% 86%;
+  --theme-foreground: 0 0% 8%;
+  --theme-content1: 0 4% 94%;
+  --theme-content2: 0 4% 87%;
+  --theme-primary: 139 16% 43%;
+  --theme-secondary: 336 48% 58%;
+}
+
+.forest {
+  color-scheme: dark;
+  --theme-background: 0 12% 9%;
+  --theme-background-body: 0 12% 6%;
+  --theme-foreground: 140 12% 90%;
+  --theme-divider: 0 0% 100% / 0.12;
+  --theme-content1: 0 10% 13%;
+  --theme-content2: 0 8% 18%;
+  --theme-default: 0 8% 22%;
+  --theme-default-100: 0 10% 15%;
+  --theme-default-foreground: 140 12% 94%;
+  --theme-primary: 141 72% 42%;
+  --theme-primary-foreground: 0 0% 0%;
+  --theme-secondary: 158 60% 42%;
+}
+
+.aqua {
+  color-scheme: dark;
+  --theme-background: 231 44% 34%;
+  --theme-background-body: 231 46% 28%;
+  --theme-foreground: 185 80% 94%;
+  --theme-divider: 185 80% 90% / 0.16;
+  --theme-content1: 231 42% 38%;
+  --theme-content2: 231 40% 44%;
+  --theme-default: 231 38% 46%;
+  --theme-default-100: 231 42% 40%;
+  --theme-default-foreground: 185 80% 96%;
+  --theme-primary: 182 93% 49%;
+  --theme-primary-foreground: 231 44% 16%;
+  --theme-secondary: 274 31% 57%;
+}
+
+.lofi {
+  --theme-background: 0 0% 100%;
+  --theme-background-body: 0 0% 95%;
+  --theme-foreground: 0 0% 5%;
+  --theme-content1: 0 0% 98%;
+  --theme-content2: 0 0% 92%;
+  --theme-primary: 0 0% 5%;
+  --theme-primary-foreground: 0 0% 100%;
+  --theme-secondary: 0 0% 18%;
+}
+
+.pastel {
+  --theme-background: 0 0% 100%;
+  --theme-background-body: 280 25% 96%;
+  --theme-foreground: 260 12% 24%;
+  --theme-content1: 0 0% 100%;
+  --theme-content2: 280 20% 94%;
+  --theme-primary: 284 22% 80%;
+  --theme-primary-foreground: 260 20% 18%;
+  --theme-secondary: 352 70% 88%;
+}
+
+.fantasy {
+  --theme-background: 0 0% 100%;
+  --theme-background-body: 290 18% 96%;
+  --theme-foreground: 215 28% 17%;
+  --theme-content1: 0 0% 100%;
+  --theme-content2: 290 14% 93%;
+  --theme-primary: 296 83% 25%;
+  --theme-secondary: 200 100% 37%;
+}
+
+.wireframe {
+  --theme-background: 0 0% 100%;
+  --theme-background-body: 0 0% 94%;
+  --theme-foreground: 0 0% 10%;
+  --theme-content1: 0 0% 98%;
+  --theme-content2: 0 0% 90%;
+  --theme-primary: 0 0% 72%;
+  --theme-primary-foreground: 0 0% 10%;
+  --theme-secondary: 0 0% 72%;
+}
+
+.luxury {
+  color-scheme: dark;
+  --theme-background: 240 10% 4%;
+  --theme-background-body: 240 10% 2%;
+  --theme-foreground: 40 50% 72%;
+  --theme-divider: 40 50% 60% / 0.16;
+  --theme-content1: 240 10% 8%;
+  --theme-content2: 240 10% 14%;
+  --theme-default: 240 10% 18%;
+  --theme-default-100: 240 10% 11%;
+  --theme-default-foreground: 40 50% 80%;
+  --theme-primary: 0 0% 100%;
+  --theme-primary-foreground: 240 10% 6%;
+  --theme-secondary: 218 54% 18%;
+}
+
+.dracula {
+  color-scheme: dark;
+  --theme-background: 231 15% 18%;
+  --theme-background-body: 231 15% 14%;
+  --theme-foreground: 60 30% 96%;
+  --theme-divider: 232 14% 40% / 0.35;
+  --theme-content1: 232 14% 22%;
+  --theme-content2: 232 14% 28%;
+  --theme-content3: 232 14% 34%;
+  --theme-default: 232 14% 31%;
+  --theme-default-100: 232 14% 24%;
+  --theme-default-foreground: 60 30% 96%;
+  --theme-primary: 326 100% 74%;
+  --theme-primary-foreground: 231 15% 12%;
+  --theme-secondary: 265 89% 78%;
+  --theme-secondary-foreground: 231 15% 12%;
+}
+
+.cmyk {
+  --theme-background: 0 0% 100%;
+  --theme-background-body: 0 0% 96%;
+  --theme-foreground: 0 0% 10%;
+  --theme-content1: 0 0% 100%;
+  --theme-content2: 0 0% 93%;
+  --theme-primary: 203 83% 60%;
+  --theme-secondary: 335 78% 60%;
+}
+
+.autumn {
+  --theme-background: 0 0% 95%;
+  --theme-background-body: 0 0% 90%;
+  --theme-foreground: 0 10% 15%;
+  --theme-content1: 0 0% 97%;
+  --theme-content2: 0 0% 91%;
+  --theme-primary: 344 96% 28%;
+  --theme-secondary: 0 63% 58%;
+}
+
+.business {
+  color-scheme: dark;
+  --theme-background: 0 0% 13%;
+  --theme-background-body: 0 0% 10%;
+  --theme-foreground: 0 0% 92%;
+  --theme-divider: 0 0% 100% / 0.14;
+  --theme-content1: 0 0% 17%;
+  --theme-content2: 0 0% 22%;
+  --theme-default: 0 0% 25%;
+  --theme-default-100: 0 0% 19%;
+  --theme-default-foreground: 0 0% 95%;
+  --theme-primary: 210 64% 31%;
+  --theme-secondary: 200 13% 55%;
+}
+
+.acid {
+  --theme-background: 0 0% 98%;
+  --theme-background-body: 0 0% 93%;
+  --theme-foreground: 240 12% 12%;
+  --theme-content1: 0 0% 100%;
+  --theme-content2: 0 0% 92%;
+  --theme-primary: 303 100% 50%;
+  --theme-secondary: 27 100% 50%;
+}
+
+.lemonade {
+  --theme-background: 0 0% 100%;
+  --theme-background-body: 80 30% 95%;
+  --theme-foreground: 90 25% 15%;
+  --theme-content1: 80 40% 98%;
+  --theme-content2: 80 28% 92%;
+  --theme-primary: 89 96% 31%;
+  --theme-secondary: 60 81% 55%;
+}
+
+.night {
+  color-scheme: dark;
+  --theme-background: 222 47% 11%;
+  --theme-background-body: 222 47% 8%;
+  --theme-foreground: 213 31% 91%;
+  --theme-divider: 215 28% 35% / 0.3;
+  --theme-content1: 222 44% 15%;
+  --theme-content2: 222 39% 21%;
+  --theme-content3: 222 35% 27%;
+  --theme-default: 222 35% 24%;
+  --theme-default-100: 222 40% 17%;
+  --theme-default-foreground: 213 31% 94%;
+  --theme-primary: 198 93% 60%;
+  --theme-primary-foreground: 222 47% 10%;
+  --theme-secondary: 234 89% 74%;
+  --theme-secondary-foreground: 222 47% 10%;
+}
+
+.coffee {
+  color-scheme: dark;
+  --theme-background: 300 20% 12%;
+  --theme-background-body: 300 22% 9%;
+  --theme-foreground: 32 30% 78%;
+  --theme-divider: 32 30% 60% / 0.16;
+  --theme-content1: 300 18% 16%;
+  --theme-content2: 300 16% 22%;
+  --theme-default: 300 16% 25%;
+  --theme-default-100: 300 18% 18%;
+  --theme-default-foreground: 32 30% 85%;
+  --theme-primary: 30 67% 58%;
+  --theme-primary-foreground: 300 20% 10%;
+  --theme-secondary: 206 46% 22%;
+}
+
+.winter {
+  --theme-background: 0 0% 100%;
+  --theme-background-body: 212 45% 96%;
+  --theme-foreground: 214 30% 24%;
+  --theme-content1: 0 0% 100%;
+  --theme-content2: 212 38% 93%;
+  --theme-primary: 212 100% 51%;
+  --theme-secondary: 247 47% 43%;
+}

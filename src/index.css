@@ -1,0 +1,309 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@import "./styles/themes.css";
+@import "./styles/nprogress.css";
+
+@theme {
+  --font-sans: "Inter", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-system: system-ui;
+
+  --breakpoint-2xs: 375px;
+  --breakpoint-xs: 425px;
+  --breakpoint-sm: 650px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1400px;
+  --breakpoint-3xl: 1600px;
+  --breakpoint-4xl: 1920px;
+  --breakpoint-5xl: 2560px;
+
+  --color-background: hsl(var(--theme-background));
+  --color-background-body: hsl(var(--theme-background-body));
+  --color-background-title-bar: hsl(var(--theme-background-title-bar));
+  --color-foreground: hsl(var(--theme-foreground));
+  --color-divider: hsl(var(--theme-divider));
+  --color-focus: hsl(var(--theme-focus));
+  --color-overlay: hsl(var(--theme-overlay));
+
+  --color-content1: hsl(var(--theme-content1));
+  --color-content1-foreground: hsl(var(--theme-content1-foreground));
+  --color-content2: hsl(var(--theme-content2));
+  --color-content2-foreground: hsl(var(--theme-content2-foreground));
+  --color-content3: hsl(var(--theme-content3));
+  --color-content3-foreground: hsl(var(--theme-content3-foreground));
+  --color-content4: hsl(var(--theme-content4));
+  --color-content4-foreground: hsl(var(--theme-content4-foreground));
+
+  --color-default: hsl(var(--theme-default));
+  --color-default-50: hsl(var(--theme-default-50));
+  --color-default-100: hsl(var(--theme-default-100));
+  --color-default-200: hsl(var(--theme-default-200));
+  --color-default-300: hsl(var(--theme-default-300));
+  --color-default-400: hsl(var(--theme-default-400));
+  --color-default-500: hsl(var(--theme-default-500));
+  --color-default-600: hsl(var(--theme-default-600));
+  --color-default-700: hsl(var(--theme-default-700));
+  --color-default-800: hsl(var(--theme-default-800));
+  --color-default-900: hsl(var(--theme-default-900));
+  --color-default-foreground: hsl(var(--theme-default-foreground));
+
+  --color-primary: hsl(var(--theme-primary));
+  --color-primary-50: hsl(var(--theme-primary-50));
+  --color-primary-100: hsl(var(--theme-primary-100));
+  --color-primary-200: hsl(var(--theme-primary-200));
+  --color-primary-300: hsl(var(--theme-primary-300));
+  --color-primary-400: hsl(var(--theme-primary-400));
+  --color-primary-500: hsl(var(--theme-primary-500));
+  --color-primary-600: hsl(var(--theme-primary-600));
+  --color-primary-700: hsl(var(--theme-primary-700));
+  --color-primary-800: hsl(var(--theme-primary-800));
+  --color-primary-900: hsl(var(--theme-primary-900));
+  --color-primary-foreground: hsl(var(--theme-primary-foreground));
+
+  --color-secondary: hsl(var(--theme-secondary));
+  --color-secondary-foreground: hsl(var(--theme-secondary-foreground));
+
+  --color-success: hsl(var(--theme-success));
+  --color-success-foreground: hsl(var(--theme-success-foreground));
+  --color-warning: hsl(var(--theme-warning));
+  --color-warning-foreground: hsl(var(--theme-warning-foreground));
+  --color-danger: hsl(var(--theme-danger));
+  --color-danger-foreground: hsl(var(--theme-danger-foreground));
+
+  --color-player-subtitle-color: var(--art-subtitle-color, #ffffff);
+  --color-player-subtitle-window-color: var(--art-subtitle-window-color, transparent);
+  --color-player-subtitle-background-color: var(--art-subtitle-background-color, transparent);
+  --color-movie-brand-color: var(--theme-movie-brand, hsl(var(--theme-primary)));
+
+  --radius-small: var(--theme-radius-small, 8px);
+  --radius-medium: var(--theme-radius-medium, 12px);
+  --radius-large: var(--theme-radius-large, 14px);
+
+  --shadow-small: 0px 0px 5px 0px rgb(0 0 0 / 0.05), 0px 2px 10px 0px rgb(0 0 0 / 0.2), inset 0px 0px 1px 0px rgb(255 255 255 / 0.15);
+  --shadow-medium: 0px 0px 15px 0px rgb(0 0 0 / 0.06), 0px 2px 30px 0px rgb(0 0 0 / 0.22), inset 0px 0px 1px 0px rgb(255 255 255 / 0.15);
+  --shadow-large: 0px 0px 30px 0px rgb(0 0 0 / 0.07), 0px 30px 60px 0px rgb(0 0 0 / 0.26), inset 0px 0px 1px 0px rgb(255 255 255 / 0.15);
+
+  --animate-shadow: shadowAnimation 500ms linear infinite;
+  --animate-jump: jumpAnimation 500ms linear infinite;
+  --animate-progressBarStripes: progressBarStripes 2s linear infinite;
+
+  @keyframes shadowAnimation {
+    0%, 100% { transform: scale(1, 1); }
+    50% { transform: scale(1.2, 1); }
+  }
+
+  @keyframes jumpAnimation {
+    15% { border-bottom-right-radius: 3px; }
+    25% { transform: translateY(9px) rotate(22.5deg); }
+    50% { transform: translateY(18px) scale(1, 0.9) rotate(45deg); border-bottom-right-radius: 40px; }
+    75% { transform: translateY(9px) rotate(67.5deg); }
+    100% { transform: translateY(0) rotate(90deg); }
+  }
+
+  @keyframes progressBarStripes {
+    0% { background-position: 40px 0; }
+    100% { background-position: 0 0; }
+  }
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html,
+  body {
+    font-family: "Inter", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    background-color: hsl(var(--theme-background-body));
+    color: hsl(var(--theme-foreground));
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  }
+
+  :root {
+    --swiper-theme-color: hsl(var(--theme-primary)) !important;
+    --swiper-pagination-bullet-inactive-color: hsl(var(--theme-primary-700)) !important;
+    --theme-rounded-base: 0.25rem;
+  }
+
+  .h0 {
+    @apply text-5xl font-bold md:text-6xl !tracking-tighter text-foreground;
+  }
+
+  h1,
+  .h1 {
+    @apply text-4xl font-bold md:text-5xl !tracking-tighter text-foreground;
+  }
+
+  h2,
+  .h2 {
+    @apply text-3xl font-bold md:text-4xl !tracking-tighter text-foreground;
+  }
+
+  h3,
+  .h3 {
+    @apply text-2xl font-semibold md:text-3xl !tracking-normal text-foreground;
+  }
+
+  h4,
+  .h4 {
+    @apply text-xl font-semibold md:text-2xl !tracking-tight text-foreground;
+  }
+
+  h5,
+  .h5 {
+    @apply text-lg font-medium md:text-xl !tracking-tight text-foreground;
+  }
+
+  h6,
+  .h6 {
+    @apply text-base font-medium md:text-lg !tracking-tight text-foreground;
+  }
+
+  body,
+  p,
+  .p {
+    @apply text-base !tracking-normal text-foreground;
+  }
+
+  .text-display {
+    @apply text-inherit text-base !tracking-normal font-normal md:text-lg text-foreground;
+  }
+
+  .text-gradient {
+    @apply bg-gradient-to-r from-primary via-default-600 to-secondary bg-clip-text text-transparent;
+  }
+
+  .cyberpunk {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  .wireframe {
+    font-family: Chalkboard, "Comic Sans MS", sans-serif;
+  }
+}
+
+/* Grid Areas matching @savvywombat/tailwindcss-grid-areas in Sora */
+.grid-areas-small {
+  grid-template-areas:
+    "image title"
+    "info info"
+    "buttons buttons";
+}
+
+.grid-areas-wide {
+  grid-template-areas:
+    "image title"
+    "image info"
+    "image buttons";
+}
+
+@media (min-width: 650px) {
+  .sm\:grid-areas-wide {
+    grid-template-areas:
+      "image title"
+      "image info"
+      "image buttons";
+  }
+}
+
+.grid-in-image {
+  grid-area: image;
+}
+.grid-in-title {
+  grid-area: title;
+}
+.grid-in-info {
+  grid-area: info;
+}
+.grid-in-buttons {
+  grid-area: buttons;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Netflix-style giant hollow outline numeral for Top 10 Hari Ini */
+.top10-rank-outline {
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  color: rgba(5, 5, 7, 0.78);
+  -webkit-text-stroke: 2.5px rgba(255, 255, 255, 0.42);
+  text-shadow: 0 10px 28px rgba(0, 0, 0, 0.85);
+  transition: color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    -webkit-text-stroke-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.group:hover .top10-rank-outline {
+  color: rgba(225, 29, 72, 0.18);
+  -webkit-text-stroke-color: rgba(251, 113, 133, 0.95);
+  transform: scale(1.04) translateX(-2px);
+}
+
+.text-shadow-player {
+  text-shadow: var(--art-subtitle-text-shadow, none);
+}
+
+.w-logo {
+  width: calc(var(--movie-logo-width, 320) * 1px);
+}
+.w-logo-sm {
+  width: calc(var(--movie-logo-width-sm, 220) * 1px);
+}
+
+/* Custom ArtPlayer glassmorphic Sora styling */
+.custom-player-subtitle .art-subtitle p {
+  color: var(--art-subtitle-color, #ffffff);
+  background-color: var(--art-subtitle-background-color, transparent);
+  padding: 0.25rem;
+  margin: 0;
+  font-size: var(--art-subtitle-custom-font-size, 1rem) !important;
+  line-height: 1.5 !important;
+  text-shadow: var(--art-subtitle-text-shadow, none);
+}
+
+.custom-player-layer-auto-playback .art-video-player .art-layers .art-layer-auto-playback,
+.custom-player-contextmenus .art-video-player.art-contextmenu-show .art-contextmenus,
+.custom-player-info .art-video-player.art-info-show .art-info,
+.custom-player-notice-inner .art-notice-inner,
+.custom-player-volume-control .art-video-player .art-volume-panel .art-volume-inner,
+.custom-player-layer-lock .art-video-player .art-layers .art-layer-lock,
+.custom-player-progress-tip .art-video-player .art-bottom .art-progress .art-control-progress .art-control-progress-inner .art-progress-tip {
+  border-radius: var(--theme-radius-medium, 12px) !important;
+  border: 1px solid hsl(var(--theme-divider)) !important;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.25) !important;
+  backdrop-filter: blur(24px) contrast(1.25) saturate(2) !important;
+  background-color: hsl(var(--theme-default) / 0.6) !important;
+}
+
+.custom-player-icon-after .art-icon::after,
+.custom-player-control-after .art-control::after {
+  border-radius: var(--theme-radius-medium, 12px) !important;
+  border: 1px solid hsl(var(--theme-divider)) !important;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.25) !important;
+  backdrop-filter: blur(24px) contrast(1.25) saturate(2) !important;
+  color: hsl(var(--theme-default-foreground)) !important;
+  font-family: "Sora", sans-serif !important;
+  background-color: hsl(var(--theme-default) / 0.6) !important;
+}
+
+.custom-mini-player-hover .art-video-player:hover .art-layer-mask {
+  display: block !important;
+  background-color: hsl(var(--theme-default) / 0.6) !important;
+}
+.custom-mini-player-hover .art-video-player:hover .art-layer-playPauseButton,
+.custom-mini-player-hover .art-video-player:hover .art-layer-miniTopControlButtons {
+  display: block !important;
+}

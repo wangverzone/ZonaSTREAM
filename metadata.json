@@ -1,0 +1,6 @@
+{
+  "name": "Sora",
+  "description": "Watch Movies, TV Shows and Anime Online Free HD",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
