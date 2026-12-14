@@ -14,6 +14,7 @@ import {
 } from '@/src/components/elements/Primitives';
 import type { IEpisodeItem, ISeasonSummary } from '@/src/types/media';
 import { fetchTvSeasonEpisodes, STREAM_SERVERS, type StreamServerId } from '@/src/services/tmdb';
+import { useSiteStatusStore } from '@/src/store/siteStatusStore';
 import { useWatchHistory } from '@/src/store/history/useWatchHistory';
 import ViewGridCard from '@/src/assets/icons/ViewGridCardIcon';
 import ViewGridTable from '@/src/assets/icons/ViewGridTableIcon';
@@ -33,6 +34,16 @@ interface ListEpisodesProps {
   onSeasonChange?: (seasonNumber: number) => void;
 }
 
+function isStreamServerId(val?: string): val is StreamServerId {
+  return (
+    val === 'artplayer' ||
+    val === 'server1' ||
+    val === 'server2' ||
+    val === 'server3' ||
+    val === 'server4'
+  );
+}
+
 export const ListEpisodes = ({
   type,
   id,
@@ -40,15 +51,17 @@ export const ListEpisodes = ({
   seasons,
   seasonNumber = 1,
   activeEpisodeNumber,
-  provider = 'server1',
+  provider,
   fallbackBackdrop,
   onSeasonChange,
 }: ListEpisodesProps) => {
   const { t } = useTranslation();
+  const globalDefaultServer = useSiteStatusStore((s) => s.defaultServer);
   const [viewMode, setViewMode] = useState<'image' | 'number'>('image');
   const [selectedServer, setSelectedServer] = useState<StreamServerId>(
-    provider === 'server2' || provider === 'server3' ? provider : 'server1',
+    isStreamServerId(provider) ? provider : globalDefaultServer || 'artplayer',
   );
+  const [serverManuallyChosen, setServerManuallyChosen] = useState(false);
   const [currentSeason, setCurrentSeason] = useState<number>(seasonNumber);
   const [seasonEpisodes, setSeasonEpisodes] = useState<IEpisodeItem[]>(initialEpisodes);
   const [loadingSeason, setLoadingSeason] = useState(false);
@@ -68,10 +81,12 @@ export const ListEpisodes = ({
   }, [seasonNumber]);
 
   useEffect(() => {
-    if (provider === 'server1' || provider === 'server2' || provider === 'server3') {
+    if (isStreamServerId(provider)) {
       setSelectedServer(provider);
+    } else if (!serverManuallyChosen && globalDefaultServer) {
+      setSelectedServer(globalDefaultServer);
     }
-  }, [provider]);
+  }, [provider, globalDefaultServer, serverManuallyChosen]);
 
   useEffect(() => {
     if (currentSeason === seasonNumber && initialEpisodes.length > 0) {
@@ -136,13 +151,14 @@ export const ListEpisodes = ({
   };
 
   const buildWatchLink = (epNum: number) => {
+    const querySuffix = serverManuallyChosen ? `?server=${selectedServer}` : '';
     if (type === 'tv') {
-      return `/tv-shows/${id}/season/${currentSeason}/episode/${epNum}/watch?server=${selectedServer}`;
+      return `/tv-shows/${id}/season/${currentSeason}/episode/${epNum}/watch${querySuffix}`;
     }
     if (type === 'donghua') {
-      return `/donghua/${id}/season/${currentSeason}/episode/${epNum}/watch?server=${selectedServer}`;
+      return `/donghua/${id}/season/${currentSeason}/episode/${epNum}/watch${querySuffix}`;
     }
-    return `/anime/${id}/season/${currentSeason}/episode/${epNum}/watch?server=${selectedServer}`;
+    return `/anime/${id}/season/${currentSeason}/episode/${epNum}/watch${querySuffix}`;
   };
 
   const validSeasons = (seasons || []).filter((s) => s.episodeCount > 0);
@@ -193,7 +209,7 @@ export const ListEpisodes = ({
             </div>
 
             {validSeasons.length > 0 ? (
-              <div className="w-[210px]">
+              <div className="w-full sm:w-[210px]">
                 <Select value={String(currentSeason)} onValueChange={handleSelectSeason}>
                   <SelectTrigger className="h-9 rounded-xl border-white/15 bg-[#12121A] text-xs font-semibold text-white">
                     <SelectValue placeholder="Pilih Musim" />
@@ -217,7 +233,10 @@ export const ListEpisodes = ({
                   <button
                     key={srv.id}
                     type="button"
-                    onClick={() => setSelectedServer(srv.id)}
+                    onClick={() => {
+                      setSelectedServer(srv.id);
+                      setServerManuallyChosen(true);
+                    }}
                     className={cn(
                       'cursor-pointer rounded-lg border px-2.5 py-1 text-[11px] font-bold transition-all',
                       active

@@ -17,6 +17,12 @@ export const useDraggable = (element?: HTMLElement | null, enabled = true) => {
   useEffect(() => {
     if (!element || !enabled) {
       dragStart.current = null;
+      if (element && !enabled) {
+        element.style.left = '';
+        element.style.top = '';
+        element.style.right = '';
+        element.style.bottom = '';
+      }
       return;
     }
 
@@ -52,11 +58,13 @@ export const useDraggable = (element?: HTMLElement | null, enabled = true) => {
       startDrag(touch.clientX, touch.clientY, event.target);
     };
 
-    const handleTouchMove = throttle((event: TouchEvent) => {
+    const handleTouchMove = (event: TouchEvent) => {
+      if (!dragStart.current) return;
       const touch = event.touches[0];
       if (!touch) return;
+      if (event.cancelable) event.preventDefault();
       moveDrag(touch.clientX, touch.clientY);
-    }, 16);
+    };
 
     const stopDrag = () => {
       dragStart.current = null;
@@ -67,7 +75,8 @@ export const useDraggable = (element?: HTMLElement | null, enabled = true) => {
     document.addEventListener('mouseup', stopDrag);
     document.addEventListener('mousemove', handleMouseMove);
     document.addEventListener('touchend', stopDrag);
-    document.addEventListener('touchmove', handleTouchMove, { passive: true });
+    document.addEventListener('touchcancel', stopDrag);
+    document.addEventListener('touchmove', handleTouchMove, { passive: false });
 
     return () => {
       element.removeEventListener('mousedown', handleMouseDown);
@@ -75,6 +84,7 @@ export const useDraggable = (element?: HTMLElement | null, enabled = true) => {
       document.removeEventListener('mouseup', stopDrag);
       document.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('touchend', stopDrag);
+      document.removeEventListener('touchcancel', stopDrag);
       document.removeEventListener('touchmove', handleTouchMove);
     };
   }, [element, enabled]);

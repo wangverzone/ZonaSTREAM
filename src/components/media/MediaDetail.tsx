@@ -114,7 +114,7 @@ export const MediaDetail = ({
             background: `linear-gradient(180deg, ${backgroundColor} 0%, transparent 100%)`,
           }}
         />
-        <div className="relative h-[380px] w-full overflow-hidden bg-[#09090B] sm:h-[460px] lg:h-[520px]">
+        <div className="relative h-[300px] w-full overflow-hidden bg-[#09090B] sm:h-[460px] lg:h-[520px]">
           <img
             src={media.backdropPath || media.posterPath}
             alt={titleStr}
@@ -125,9 +125,9 @@ export const MediaDetail = ({
         </div>
 
         {/* Hero Foreground */}
-        <div className="relative z-10 mx-auto -mt-[300px] flex w-full max-w-screen-2xl flex-col gap-6 px-4 pb-6 sm:-mt-[340px] sm:flex-row sm:items-end sm:px-8">
+        <div className="relative z-10 mx-auto -mt-[210px] flex w-full max-w-screen-2xl flex-col gap-5 px-4 pb-6 sm:-mt-[340px] sm:flex-row sm:items-end sm:gap-6 sm:px-8">
           {/* Floating 2:3 Poster */}
-          <div className="w-[180px] shrink-0 self-center sm:w-[220px] sm:self-end lg:w-[250px]">
+          <div className="w-[156px] shrink-0 self-center sm:w-[220px] sm:self-end lg:w-[250px]">
             <AspectRatio
               ratio={2 / 3}
               className="overflow-hidden rounded-large border border-white/15 bg-[#111116] shadow-2xl"

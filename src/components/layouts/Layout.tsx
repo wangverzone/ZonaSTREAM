@@ -29,14 +29,17 @@ import { AdminAnnouncementBanner, useVisitorHeartbeat } from './SiteStatusAndAna
 import { useSiteStatusStore } from '@/src/store/siteStatusStore';
 
 const scrollAreaViewportStyles = tv({
-  base: 'flex min-h-screen w-full min-w-0 flex-col items-center justify-start',
+  base: 'flex min-h-screen min-h-[100dvh] w-full min-w-0 flex-col items-center justify-start',
   variants: {
-    layoutPadding: { true: 'mb-[64px] p-0 sm:mb-0 sm:px-6', false: 'mb-[64px] p-0 sm:mb-0' },
-    isShowTabLink: { true: 'mt-[124px]', false: 'mt-[72px]' },
+    layoutPadding: {
+      true: 'mb-[calc(4.5rem+env(safe-area-inset-bottom))] p-0 sm:mb-0 sm:px-6',
+      false: 'mb-[calc(4.5rem+env(safe-area-inset-bottom))] p-0 sm:mb-0',
+    },
+    isShowTabLink: { true: 'mt-[116px] sm:mt-[124px]', false: 'mt-[64px] sm:mt-[72px]' },
   },
   compoundVariants: [
     { layoutPadding: false, isShowTabLink: false, class: 'mt-0' },
-    { layoutPadding: true, isShowTabLink: false, class: 'mt-[72px]' },
+    { layoutPadding: true, isShowTabLink: false, class: 'mt-[64px] sm:mt-[72px]' },
   ],
   defaultVariants: { layoutPadding: true, isShowTabLink: false },
 });
@@ -145,7 +148,7 @@ const Layout = () => {
       : 'light';
 
   return (
-    <div className="flex min-h-screen w-full max-w-full flex-col bg-[#050507]">
+    <div className="flex min-h-screen min-h-[100dvh] w-full max-w-full flex-col bg-[#050507]">
       <AdminAnnouncementBanner />
       {isShowOverlay ? (
         <motion.div
@@ -157,12 +160,12 @@ const Layout = () => {
       ) : null}
 
       <div className="flex w-full grow flex-col bg-[#050507]">
-        {isSm ? <MobileHeader /> : <Header user={user} hasTopBanner={hasTopBanner} />}
+        {isSm ? <MobileHeader hasTopBanner={hasTopBanner} /> : <Header user={user} hasTopBanner={hasTopBanner} />}
 
         {meta.showTabLink && meta.tabLinkPages ? (
           <div
             className={`fixed left-0 right-0 z-[990] flex h-[52px] w-full items-end border-b border-white/[0.06] bg-[#050507]/85 px-4 shadow-md shadow-black/30 backdrop-blur-xl sm:px-8 ${
-              hasTopBanner ? 'top-[104px]' : 'top-[68px]'
+              hasTopBanner ? 'top-[96px] sm:top-[104px]' : 'top-[60px] sm:top-[68px]'
             }`}
           >
             <TabLink pages={meta.tabLinkPages} linkTo={meta.tabLinkTo} />
@@ -174,7 +177,7 @@ const Layout = () => {
         <ScrollArea
           type={isSm ? 'scroll' : 'always'}
           scrollHideDelay={500}
-          className="h-screen w-full"
+          className="h-screen h-[100dvh] w-full"
         >
           <ScrollViewport ref={viewportRef}>
             <main

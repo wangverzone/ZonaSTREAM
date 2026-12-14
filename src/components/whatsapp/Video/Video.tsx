@@ -374,7 +374,7 @@ const CallPanel = ({ call }: { call: WaCallSession }) => {
                 onClick={() => setCallSize('minimized')}
                 title="Kecilkan jendela panggilan"
                 aria-label="Kecilkan"
-                className="inline-flex h-7 items-center gap-1 rounded-lg border border-white/10 bg-white/[0.06] px-2 text-[11px] font-medium text-zinc-200 transition hover:bg-white/[0.14] cursor-pointer"
+                className="inline-flex h-8 sm:h-7 items-center gap-1 rounded-lg border border-white/10 bg-white/[0.06] px-2.5 sm:px-2 text-[11px] font-medium text-zinc-200 transition hover:bg-white/[0.14] cursor-pointer"
               >
                 <ChevronDown className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Kecil</span>
@@ -385,7 +385,7 @@ const CallPanel = ({ call }: { call: WaCallSession }) => {
                 onClick={() => setCallSize('compact')}
                 title="Tampilkan ukuran normal"
                 aria-label="Ukuran normal"
-                className="inline-flex h-7 items-center gap-1 rounded-lg border border-white/10 bg-white/[0.06] px-2 text-[11px] font-medium text-zinc-200 transition hover:bg-white/[0.14] cursor-pointer"
+                className="inline-flex h-8 sm:h-7 items-center gap-1 rounded-lg border border-white/10 bg-white/[0.06] px-2.5 sm:px-2 text-[11px] font-medium text-zinc-200 transition hover:bg-white/[0.14] cursor-pointer"
               >
                 <Maximize2 className="h-3 w-3" />
                 <span>Normal</span>
@@ -397,7 +397,7 @@ const CallPanel = ({ call }: { call: WaCallSession }) => {
               onClick={() => setCallSize((prev) => (prev === 'wide' ? 'compact' : 'wide'))}
               title={callSize === 'wide' ? 'Kembalikan ke ukuran sedang' : 'Perlebar jendela panggilan'}
               aria-label={callSize === 'wide' ? 'Perkecil' : 'Perlebar'}
-              className={`inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-[11px] font-medium transition cursor-pointer ${
+              className={`inline-flex h-8 sm:h-7 items-center gap-1 rounded-lg border px-2.5 sm:px-2 text-[11px] font-medium transition cursor-pointer ${
                 callSize === 'wide'
                   ? 'border-indigo-400/50 bg-indigo-500/25 text-indigo-200 hover:bg-indigo-500/35'
                   : 'border-white/10 bg-white/[0.06] text-zinc-200 hover:bg-white/[0.14]'
@@ -479,7 +479,7 @@ const CallPanel = ({ call }: { call: WaCallSession }) => {
             onClick={() => toggleAudio(call.callId)}
             title={audioEnabled ? 'Bisukan mikrofon' : 'Aktifkan mikrofon'}
             aria-label={audioEnabled ? 'Bisukan mikrofon' : 'Aktifkan mikrofon'}
-            className={`flex h-9 w-9 items-center justify-center rounded-full text-white transition cursor-pointer ${
+            className={`flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full text-white transition cursor-pointer ${
               audioEnabled
                 ? 'bg-white/10 hover:bg-white/20'
                 : 'bg-rose-600/90 hover:bg-rose-500'
@@ -493,7 +493,7 @@ const CallPanel = ({ call }: { call: WaCallSession }) => {
             onClick={() => toggleDeafen(call.callId)}
             title={deafened ? 'Nyalakan suara lawan bicara' : 'Matikan suara (Deafen)'}
             aria-label={deafened ? 'Nyalakan suara' : 'Matikan suara'}
-            className={`flex h-9 w-9 items-center justify-center rounded-full text-white transition cursor-pointer ${
+            className={`flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full text-white transition cursor-pointer ${
               deafened
                 ? 'bg-rose-600/90 hover:bg-rose-500'
                 : 'bg-white/10 hover:bg-white/20'
@@ -507,7 +507,7 @@ const CallPanel = ({ call }: { call: WaCallSession }) => {
             onClick={() => toggleVideo(call.callId)}
             title={videoEnabled ? 'Matikan kamera' : 'Nyalakan kamera'}
             aria-label={videoEnabled ? 'Matikan kamera' : 'Nyalakan kamera'}
-            className={`flex h-9 w-9 items-center justify-center rounded-full text-white transition cursor-pointer ${
+            className={`flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full text-white transition cursor-pointer ${
               videoEnabled
                 ? 'bg-emerald-600 hover:bg-emerald-500'
                 : 'bg-white/10 hover:bg-white/20'
@@ -521,7 +521,7 @@ const CallPanel = ({ call }: { call: WaCallSession }) => {
             onClick={() => toggleScreenShare(call.callId)}
             title={screenSharing ? 'Hentikan berbagi layar' : 'Bagikan layar'}
             aria-label={screenSharing ? 'Hentikan berbagi layar' : 'Bagikan layar'}
-            className={`flex h-9 w-9 items-center justify-center rounded-full text-white transition cursor-pointer ${
+            className={`flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full text-white transition cursor-pointer ${
               screenSharing
                 ? 'bg-indigo-600 hover:bg-indigo-500'
                 : 'bg-white/10 hover:bg-white/20'
@@ -535,7 +535,7 @@ const CallPanel = ({ call }: { call: WaCallSession }) => {
             onClick={() => leaveCall(call.callId)}
             title="Keluar dari panggilan"
             aria-label="Keluar dari panggilan"
-            className="flex h-9 px-3.5 items-center justify-center gap-1.5 rounded-full bg-rose-600 text-xs font-semibold text-white transition hover:bg-rose-500 cursor-pointer"
+            className="flex h-10 sm:h-9 px-3.5 items-center justify-center gap-1.5 rounded-full bg-rose-600 text-xs font-semibold text-white transition hover:bg-rose-500 cursor-pointer"
           >
             <PhoneOff className="h-4 w-4" />
             {callSize !== 'minimized' ? <span>Keluar</span> : null}

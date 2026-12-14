@@ -12,6 +12,7 @@ import { Button, Divider, Input, cn } from '@/src/components/ui/nextui';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/src/components/elements/Dialog';
 import { auth, googleProvider } from '@/src/lib/firebase';
 import { useAuthStore } from '@/src/store/layoutStore';
+import { useSiteStatusStore } from '@/src/store/siteStatusStore';
 import { TurnstileWidget } from '@/src/components/auth/TurnstileWidget';
 import { fetchTrending } from '@/src/services/tmdb';
 import { sanitizeEmailInput, sanitizePersonName } from '@/src/utils/sanitize';
@@ -73,6 +74,7 @@ interface AuthPanelProps {
 
 export const AuthPanel = ({ initialTab = 'sign-in', onSuccess }: AuthPanelProps) => {
   const { setUser } = useAuthStore();
+  const registrationOpen = useSiteStatusStore((s) => s.registrationOpen);
   const [tab, setTab] = useState<'sign-in' | 'sign-up'>(initialTab);
   const [step, setStep] = useState<'form' | 'otp'>('form');
 
@@ -332,6 +334,11 @@ export const AuthPanel = ({ initialTab = 'sign-in', onSuccess }: AuthPanelProps)
   const handleSignUpStart = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
+
+    if (!registrationOpen) {
+      setErrorMsg('Pendaftaran akun baru sedang ditutup sementara oleh Admin.');
+      return;
+    }
 
     if (!turnstileToken) {
       setErrorMsg('Centang verifikasi keamanan di atas terlebih dahulu.');
@@ -771,6 +778,13 @@ export const AuthPanel = ({ initialTab = 'sign-in', onSuccess }: AuthPanelProps)
           </div>
         ) : null}
 
+        {tab === 'sign-up' && !registrationOpen ? (
+          <div className="rounded-xl border border-amber-400/40 bg-amber-500/12 px-3.5 py-2.5 text-xs font-medium text-amber-200">
+            Pendaftaran akun baru sedang ditutup sementara oleh Admin. Silakan masuk dengan akun yang
+            sudah terdaftar.
+          </div>
+        ) : null}
+
         {tab === 'sign-up' ? (
           <div className="flex items-start gap-2 rounded-medium border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-[11px] text-white/65">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#FB7185]" />
@@ -785,7 +799,12 @@ export const AuthPanel = ({ initialTab = 'sign-in', onSuccess }: AuthPanelProps)
           type="submit"
           fullWidth
           size="lg"
-          isDisabled={loading || googleLoading || !isTurnstileVerified}
+          isDisabled={
+            loading ||
+            googleLoading ||
+            !isTurnstileVerified ||
+            (tab === 'sign-up' && !registrationOpen)
+          }
           className="mt-0.5 bg-gradient-to-r from-[#E11D48] to-[#F97316] font-bold text-white shadow-[0_10px_28px_rgba(225,29,72,0.38)] hover:brightness-110"
         >
           {loading
@@ -954,8 +973,8 @@ export const AuthModal = () => {
 
   return (
     <Dialog open={isAuthModalOpen} onOpenChange={(open) => !open && closeAuthModal()}>
-      <DialogContent className="max-h-[94vh] w-[calc(100vw-24px)] max-w-[820px] overflow-hidden rounded-2xl border border-white/12 bg-[#0B0B10]/95 p-0 shadow-[0_30px_100px_rgba(0,0,0,0.92)] backdrop-blur-2xl">
-        <div className="flex max-h-[94vh] w-full flex-col md:flex-row">
+      <DialogContent className="max-h-[92dvh] w-[calc(100vw-24px)] max-w-[820px] overflow-hidden rounded-2xl border border-white/12 bg-[#0B0B10]/95 p-0 shadow-[0_30px_100px_rgba(0,0,0,0.92)] backdrop-blur-2xl">
+        <div className="flex max-h-[92dvh] w-full flex-col md:flex-row">
           {/* Sisi Kiri: Kolase Poster Anime/Film Sinematik */}
           <AuthCinemaShowcase />
 

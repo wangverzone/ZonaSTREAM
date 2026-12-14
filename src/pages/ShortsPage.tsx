@@ -35,24 +35,24 @@ function buildLinks(item: IMedia) {
   const t = item.mediaType || 'movie';
   if (t === 'movie') {
     return {
-      watchHref: `/movies/${item.id}/watch?server=server1`,
+      watchHref: `/movies/${item.id}/watch`,
       detailHref: `/movies/${item.id}`,
     };
   }
   if (t === 'anime') {
     return {
-      watchHref: `/anime/${item.id}/season/1/episode/1/watch?server=server1`,
+      watchHref: `/anime/${item.id}/season/1/episode/1/watch`,
       detailHref: `/anime/${item.id}/overview`,
     };
   }
   if (t === 'donghua') {
     return {
-      watchHref: `/donghua/${item.id}/season/1/episode/1/watch?server=server1`,
+      watchHref: `/donghua/${item.id}/season/1/episode/1/watch`,
       detailHref: `/donghua/${item.id}/overview`,
     };
   }
   return {
-    watchHref: `/tv-shows/${item.id}/season/1/episode/1/watch?server=server1`,
+    watchHref: `/tv-shows/${item.id}/season/1/episode/1/watch`,
     detailHref: `/tv-shows/${item.id}`,
   };
 }
@@ -212,7 +212,7 @@ export const ShortsPage = () => {
       </div>
 
       {/* Feed Vertikal Snap-Scroll */}
-      <div className="flex max-h-[calc(100vh-170px)] snap-y snap-mandatory flex-col gap-6 overflow-y-auto pr-1 [scrollbar-width:thin]">
+      <div className="flex max-h-[calc(100dvh-160px)] snap-y snap-mandatory flex-col gap-6 overflow-y-auto pr-1 [scrollbar-width:thin]">
         {feed.map((entry, idx) => {
           const isCurrent = idx === activeIndex;
           const title = getMediaTitle(entry.media.title);

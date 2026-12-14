@@ -335,7 +335,7 @@ export const SearchPage = ({
     <div className="flex w-full flex-col items-center px-3 py-4 sm:px-6 xl:px-8">
       <form
         onSubmit={handleSubmit}
-        className="mb-4 mt-4 flex w-full max-w-3xl flex-row items-center gap-3"
+        className="mb-4 mt-4 flex w-full max-w-3xl flex-row items-center gap-2 sm:gap-3"
       >
         <Input
           value={inputValue}
@@ -348,7 +348,7 @@ export const SearchPage = ({
             setInputValue('');
             setPage(1);
           }}
-          placeholder="Cari Film, Serial TV, Anime, Donghua, atau Pemeran secara real-time..."
+          placeholder="Cari Film, Serial TV, Anime, Donghua, atau Pemeran..."
           variant="bordered"
           size="lg"
           startContent={<SearchIcon className="h-4 w-4 text-white/50" />}
@@ -357,7 +357,7 @@ export const SearchPage = ({
           color="primary"
           type="submit"
           size="lg"
-          className="h-12 shrink-0 bg-gradient-to-r from-[#E11D48] to-[#F97316] px-6 font-bold text-white"
+          className="h-12 shrink-0 bg-gradient-to-r from-[#E11D48] to-[#F97316] px-4 sm:px-6 font-bold text-white"
         >
           Cari
         </Button>

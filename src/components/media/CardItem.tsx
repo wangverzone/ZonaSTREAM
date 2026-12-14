@@ -31,10 +31,10 @@ export function getItemLink(item: IMedia): string {
 }
 
 export function getQuickWatchLink(item: IMedia): string {
-  if (item.mediaType === 'tv') return `/tv-shows/${item.id}/season/1/episode/1/watch?server=server1`;
-  if (item.mediaType === 'anime') return `/anime/${item.id}/season/1/episode/1/watch?server=server1`;
-  if (item.mediaType === 'donghua') return `/donghua/${item.id}/season/1/episode/1/watch?server=server1`;
-  return `/movies/${item.id}/watch?server=server1`;
+  if (item.mediaType === 'tv') return `/tv-shows/${item.id}/season/1/episode/1/watch`;
+  if (item.mediaType === 'anime') return `/anime/${item.id}/season/1/episode/1/watch`;
+  if (item.mediaType === 'donghua') return `/donghua/${item.id}/season/1/episode/1/watch`;
+  return `/movies/${item.id}/watch`;
 }
 
 function getCategoryShort(mediaType?: string) {

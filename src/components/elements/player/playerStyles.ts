@@ -43,10 +43,15 @@ export function getSubtitleCssVars(settings: {
   const winAlpha = SUBTITLE_OPACITY_MAP[settings.windowOpacity] ?? 0;
   const shadow = SUBTITLE_TEXT_EFFECT_MAP[settings.textEffect] || SUBTITLE_TEXT_EFFECT_MAP.Outline;
 
+  const fontSize = settings.fontSize || '100%';
+  const bgColor = `rgba(${bgRgb}, ${bgAlpha})`;
+
   return {
     ['--art-subtitle-color' as string]: `rgb(${fontRgb})`,
-    ['--art-subtitle-font-size' as string]: settings.fontSize || '100%',
-    ['--art-subtitle-bg-color' as string]: `rgba(${bgRgb}, ${bgAlpha})`,
+    ['--art-subtitle-font-size' as string]: fontSize,
+    ['--art-subtitle-custom-font-size' as string]: fontSize,
+    ['--art-subtitle-bg-color' as string]: bgColor,
+    ['--art-subtitle-background-color' as string]: bgColor,
     ['--art-subtitle-window-color' as string]: `rgba(${winRgb}, ${winAlpha})`,
     ['--art-subtitle-text-shadow' as string]: shadow,
   };

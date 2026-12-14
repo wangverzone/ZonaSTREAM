@@ -29,10 +29,10 @@ const TYPE_LABELS: Record<string, string> = {
 
 function getWatchHref(item: WatchlistItem): string {
   const t = item.mediaType || 'movie';
-  if (t === 'movie') return `/movies/${item.id}/watch?server=server1`;
-  if (t === 'anime') return `/anime/${item.id}/season/1/episode/1/watch?server=server1`;
-  if (t === 'donghua') return `/donghua/${item.id}/season/1/episode/1/watch?server=server1`;
-  return `/tv-shows/${item.id}/season/1/episode/1/watch?server=server1`;
+  if (t === 'movie') return `/movies/${item.id}/watch`;
+  if (t === 'anime') return `/anime/${item.id}/season/1/episode/1/watch`;
+  if (t === 'donghua') return `/donghua/${item.id}/season/1/episode/1/watch`;
+  return `/tv-shows/${item.id}/season/1/episode/1/watch`;
 }
 
 function getDetailHref(item: WatchlistItem): string {

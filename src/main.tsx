@@ -17,10 +17,15 @@ if (typeof window !== 'undefined') {
   window.addEventListener(
     'error',
     (event) => {
+      const msg = event.message || '';
+      const isOpaqueCrossOriginScriptError =
+        msg === 'Script error.' && !event.filename && event.lineno === 0 && event.colno === 0;
       if (
-        event.message?.includes('ResizeObserver loop completed with undelivered notifications') ||
-        event.message?.includes('ResizeObserver loop limit exceeded')
+        msg.includes('ResizeObserver loop completed with undelivered notifications') ||
+        msg.includes('ResizeObserver loop limit exceeded') ||
+        isOpaqueCrossOriginScriptError
       ) {
+        event.preventDefault();
         event.stopImmediatePropagation();
       }
     },
@@ -31,6 +36,7 @@ if (typeof window !== 'undefined') {
     const reason = String(event.reason || '');
     if (
       reason.includes('Failed to fetch') ||
+      reason.includes('Load failed') ||
       reason.includes('NetworkError') ||
       reason.includes('AbortError')
     ) {

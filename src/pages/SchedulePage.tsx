@@ -51,9 +51,9 @@ function getDetailHref(item: IMedia): string {
 }
 
 function getWatchHref(item: IMedia): string {
-  if (item.mediaType === 'anime') return `/anime/${item.id}/season/1/episode/1/watch?server=server1`;
-  if (item.mediaType === 'donghua') return `/donghua/${item.id}/season/1/episode/1/watch?server=server1`;
-  return `/tv-shows/${item.id}/season/1/episode/1/watch?server=server1`;
+  if (item.mediaType === 'anime') return `/anime/${item.id}/season/1/episode/1/watch`;
+  if (item.mediaType === 'donghua') return `/donghua/${item.id}/season/1/episode/1/watch`;
+  return `/tv-shows/${item.id}/season/1/episode/1/watch`;
 }
 
 export const SchedulePage = () => {

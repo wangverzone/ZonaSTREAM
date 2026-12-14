@@ -193,7 +193,7 @@ const MessageBubbleRow = ({
 
         <div className="mt-1.5 flex items-center justify-end gap-2 text-[10.5px]">
           {showReplyActions ? (
-            <div className="mr-auto flex items-center gap-2.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+            <div className="mr-auto flex items-center gap-2.5 opacity-80 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100">
               {onQuoteReply ? (
                 <button
                   type="button"

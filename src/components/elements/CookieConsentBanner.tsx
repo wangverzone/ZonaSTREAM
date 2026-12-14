@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Cookie, ShieldCheck, X } from 'lucide-react';
 import {
@@ -9,6 +10,8 @@ import {
 } from '@/src/utils/consentAndDevice';
 
 export function CookieConsentBanner() {
+  const location = useLocation();
+  const isWatchPage = location.pathname.includes('/watch');
   const [consent, setConsent] = useState<CookieConsentChoice | null>(() => getCookieConsent());
   const [privacyOpen, setPrivacyOpen] = useState(false);
 
@@ -44,7 +47,11 @@ export function CookieConsentBanner() {
             transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
             role="region"
             aria-label="Preferensi Cookie dan Privasi"
-            className="fixed inset-x-3 bottom-[74px] z-[4050] mx-auto max-w-4xl sm:bottom-4 sm:left-5 sm:right-24 sm:mx-0"
+            className={`fixed inset-x-3 z-[4050] mx-auto max-w-4xl sm:bottom-4 sm:left-5 sm:right-24 sm:mx-0 ${
+              isWatchPage
+                ? 'bottom-[calc(1rem+env(safe-area-inset-bottom))]'
+                : 'bottom-[calc(4.65rem+env(safe-area-inset-bottom))]'
+            }`}
           >
             <div className="flex flex-col gap-3 rounded-2xl border border-white/12 bg-[#0B0B11]/88 px-4 py-3 text-xs text-zinc-200 shadow-[0_18px_60px_rgba(0,0,0,0.75)] backdrop-blur-2xl sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5">
               <div className="flex items-start gap-2.5 sm:items-center">
@@ -66,18 +73,18 @@ export function CookieConsentBanner() {
                 </p>
               </div>
 
-              <div className="flex shrink-0 items-center justify-end gap-2">
+              <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={handleEssentialOnly}
-                  className="h-8 cursor-pointer rounded-lg border border-white/12 bg-white/[0.04] px-3 text-[11px] font-medium text-zinc-300 transition hover:bg-white/[0.1] hover:text-white"
+                  className="h-9 cursor-pointer rounded-lg border border-white/12 bg-white/[0.04] px-3 text-[11px] font-medium text-zinc-300 transition hover:bg-white/[0.1] hover:text-white"
                 >
                   Hanya yang Diperlukan
                 </button>
                 <button
                   type="button"
                   onClick={handleAcceptAll}
-                  className="h-8 cursor-pointer rounded-lg bg-white px-3.5 text-[11px] font-bold text-black shadow-sm transition hover:bg-zinc-200"
+                  className="h-9 cursor-pointer rounded-lg bg-white px-3.5 text-[11px] font-bold text-black shadow-sm transition hover:bg-zinc-200"
                 >
                   Terima Semua
                 </button>

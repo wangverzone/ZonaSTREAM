@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, Send, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -100,6 +101,7 @@ function formatTime(iso: string): string {
 export function LiveChatWidget() {
   const user = useAuthStore((s) => s.user);
   const csStatus = useSiteStatusStore((s) => s.csStatus);
+  const liveChatEnabled = useSiteStatusStore((s) => s.liveChatEnabled);
   const [open, setOpen] = useState(false);
   const [sessionId] = useState<string>(() => getOrCreateSessionId());
   const [category, setCategory] = useState<CsCategory>('Video Rusak / Error');
@@ -117,10 +119,22 @@ export function LiveChatWidget() {
   openRef.current = open;
 
   useEffect(() => {
-    const onOpenEvent = () => setOpen(true);
+    const onOpenEvent = () => {
+      if (liveChatEnabled) {
+        setOpen(true);
+      } else {
+        toast.info('Layanan Live Chat sedang dinonaktifkan sementara oleh Admin.');
+      }
+    };
     window.addEventListener(OPEN_LIVE_CHAT_EVENT, onOpenEvent);
     return () => window.removeEventListener(OPEN_LIVE_CHAT_EVENT, onOpenEvent);
-  }, []);
+  }, [liveChatEnabled]);
+
+  useEffect(() => {
+    if (!liveChatEnabled && open) {
+      setOpen(false);
+    }
+  }, [liveChatEnabled, open]);
 
   useEffect(() => {
     if (open) {
@@ -137,7 +151,7 @@ export function LiveChatWidget() {
 
   // Polling otomatis setiap 2 detik ke /api/cs/messages/:sessionId
   useEffect(() => {
-    const shouldPoll = open || messages.length > 0;
+    const shouldPoll = liveChatEnabled && (open || messages.length > 0);
     if (!shouldPoll) return;
 
     let active = true;
@@ -183,10 +197,11 @@ export function LiveChatWidget() {
       active = false;
       window.clearInterval(interval);
     };
-  }, [open, sessionId, messages.length]);
+  }, [open, sessionId, messages.length, liveChatEnabled]);
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!liveChatEnabled) return;
     const sanitizedText = sanitizePlainText(input, 1000);
     if (!sanitizedText || sending) return;
 
@@ -269,8 +284,21 @@ export function LiveChatWidget() {
     }
   };
 
+  const location = useLocation();
+  const isWatchPage = location.pathname.includes('/watch');
+
+  if (!liveChatEnabled) {
+    return null;
+  }
+
   return (
-    <div className="fixed bottom-20 right-4 z-[4100] flex flex-col items-end sm:bottom-6 sm:right-6">
+    <div
+      className={`fixed right-4 z-[4100] flex flex-col items-end sm:bottom-6 sm:right-6 ${
+        isWatchPage
+          ? 'bottom-[calc(1rem+env(safe-area-inset-bottom))]'
+          : 'bottom-[calc(4.75rem+env(safe-area-inset-bottom))]'
+      }`}
+    >
       {/* Jendela Pop-up Live Chat CS Modern */}
       <AnimatePresence>
         {open ? (
@@ -281,7 +309,7 @@ export function LiveChatWidget() {
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             role="dialog"
             aria-label="Live Chat Layanan Pelanggan ZonaSTREAM"
-            className="mb-3 flex h-[500px] max-h-[calc(100vh-140px)] w-[calc(100vw-32px)] max-w-[370px] flex-col overflow-hidden rounded-2xl border border-white/12 bg-[#0B0B11]/96 text-white shadow-[0_24px_80px_rgba(0,0,0,0.88)] backdrop-blur-2xl"
+            className="mb-3 flex h-[500px] max-h-[calc(100dvh-132px)] w-[min(calc(100vw-24px),370px)] flex-col overflow-hidden rounded-2xl border border-white/12 bg-[#0B0B11]/96 text-white shadow-[0_24px_80px_rgba(0,0,0,0.88)] backdrop-blur-2xl"
           >
             {/* Header Jendela Chat */}
             <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-[#101018]/90 px-4 py-3">
@@ -305,7 +333,7 @@ export function LiveChatWidget() {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Tutup jendela obrolan"
-                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-white/10 bg-white/[0.05] text-zinc-300 transition hover:bg-white/10 hover:text-white"
+                className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-white/10 bg-white/[0.05] text-zinc-300 transition hover:bg-white/10 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -13,6 +13,7 @@ import {
 import { AspectRatio } from '@/src/components/elements/Primitives';
 import { DEMO_SUBTITLES } from '@/src/data/catalog';
 import { STREAM_SERVERS, type StreamServerId } from '@/src/services/tmdb';
+import { sanitizePlainText } from '@/src/utils/sanitize';
 import PlayIcon from '@/src/assets/icons/PlayIcon';
 
 /* ─── WatchTrailerDialog ───────────────────────────────────────────────────── */
@@ -129,6 +130,9 @@ export const SelectProviderDialog = ({
 };
 
 /* ─── AddSubtitleDialog ────────────────────────────────────────────────────── */
+const ALLOWED_SUB_EXTENSIONS = new Set(['vtt', 'srt', 'ass']);
+const MAX_SUBTITLE_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
+
 export const AddSubtitleDialog = ({
   visible,
   closeHandler,
@@ -140,14 +144,42 @@ export const AddSubtitleDialog = ({
 }) => {
   const [label, setLabel] = useState('Subtitle Kustom');
   const [url, setUrl] = useState('');
+  const createdBlobsRef = useRef<string[]>([]);
+
+  useEffect(() => {
+    return () => {
+      for (const blobUrl of createdBlobsRef.current) {
+        try {
+          URL.revokeObjectURL(blobUrl);
+        } catch {
+          // abaikan jika sudah dibersihkan
+        }
+      }
+      createdBlobsRef.current = [];
+    };
+  }, []);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
+
+    if (file.size > MAX_SUBTITLE_FILE_BYTES) {
+      toast.error('Ukuran berkas subtitle maksimal 5 MB.');
+      return;
+    }
+
+    const ext = file.name.split('.').pop()?.toLowerCase() || '';
+    if (!ALLOWED_SUB_EXTENSIONS.has(ext)) {
+      toast.error('Format subtitle harus .vtt, .srt, atau .ass');
+      return;
+    }
+
+    const safeLabel = sanitizePlainText(label, 60) || sanitizePlainText(file.name, 60) || 'Subtitle Kustom';
     const blobUrl = URL.createObjectURL(file);
-    const ext = file.name.split('.').pop()?.toLowerCase() || 'vtt';
-    onAddSubtitle({ html: label || file.name, url: blobUrl, type: ext });
-    toast.success(`Subtitle ditambahkan: ${file.name}`);
+    createdBlobsRef.current.push(blobUrl);
+    onAddSubtitle({ html: safeLabel, url: blobUrl, type: ext });
+    toast.success(`Subtitle ditambahkan: ${safeLabel}`);
     closeHandler();
   };
 
@@ -165,7 +197,8 @@ export const AddSubtitleDialog = ({
       toast.error('Format URL subtitle tidak valid.');
       return;
     }
-    onAddSubtitle({ html: label || 'Subtitle Eksternal', url: cleaned });
+    const safeLabel = sanitizePlainText(label, 60) || 'Subtitle Eksternal';
+    onAddSubtitle({ html: safeLabel, url: cleaned });
     toast.success('Trek subtitle berhasil dimuat.');
     setUrl('');
     closeHandler();

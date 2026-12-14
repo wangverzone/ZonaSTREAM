@@ -38,10 +38,10 @@ const getDetailPath = (mediaType: string | undefined, id: number | string) => {
 };
 
 const getQuickWatchPath = (mediaType: string | undefined, id: number | string) => {
-  if (mediaType === 'tv') return `/tv-shows/${id}/season/1/episode/1/watch?server=server1`;
-  if (mediaType === 'anime') return `/anime/${id}/season/1/episode/1/watch?server=server1`;
-  if (mediaType === 'donghua') return `/donghua/${id}/season/1/episode/1/watch?server=server1`;
-  return `/movies/${id}/watch?server=server1`;
+  if (mediaType === 'tv') return `/tv-shows/${id}/season/1/episode/1/watch`;
+  if (mediaType === 'anime') return `/anime/${id}/season/1/episode/1/watch`;
+  if (mediaType === 'donghua') return `/donghua/${id}/season/1/episode/1/watch`;
+  return `/movies/${id}/watch`;
 };
 
 function formatHeroRating(voteAverage?: number): string | null {
@@ -125,8 +125,8 @@ export const BannerItem = ({
     <div
       className={`relative w-full overflow-hidden bg-[#050507] ${
         isCompact
-          ? 'h-[52vh] min-h-[380px] max-h-[540px] rounded-2xl'
-          : 'h-[78vh] min-h-[540px] max-h-[860px] sm:h-[82vh]'
+          ? 'h-[48dvh] min-h-[340px] max-h-[540px] rounded-2xl'
+          : 'h-[72dvh] min-h-[460px] max-h-[840px] sm:h-[82dvh]'
       }`}
     >
       {/* Full-Bleed Cinematic Backdrop */}
@@ -159,7 +159,7 @@ export const BannerItem = ({
       </div>
 
       {/* Hero Editorial Overlay — Clean Netflix / Apple TV+ Composition */}
-      <div className="relative z-10 mx-auto flex h-full w-full max-w-[1600px] items-end px-5 pb-16 pt-24 sm:px-10 sm:pb-20 sm:pt-28 lg:px-14">
+      <div className="relative z-10 mx-auto flex h-full w-full max-w-[1600px] items-end px-4 pb-16 pt-20 sm:px-10 sm:pb-20 sm:pt-28 lg:px-14">
         <div className="flex max-w-2xl flex-col items-start gap-3.5">
           {/* Judul Film Besar & Tegas (Plus Jakarta Sans) */}
           <motion.h1

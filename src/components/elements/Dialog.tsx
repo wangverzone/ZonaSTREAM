@@ -41,7 +41,7 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed left-1/2 top-1/2 z-[9999] max-h-[85vh] min-h-[150px] min-w-[280px] -translate-x-1/2 -translate-y-1/2 rounded-medium border border-default-100 bg-content1 p-6 shadow-medium will-change-transform focus:outline-none overflow-y-auto',
+        'fixed left-1/2 top-1/2 z-[9999] max-h-[88dvh] max-w-[calc(100vw-24px)] min-h-[150px] min-w-[280px] -translate-x-1/2 -translate-y-1/2 rounded-medium border border-default-100 bg-content1 p-5 sm:p-6 shadow-medium will-change-transform focus:outline-none overflow-y-auto',
         className || classNames?.content,
       )}
       {...props}
@@ -50,7 +50,7 @@ const DialogContent = React.forwardRef<
       {!hideCloseButton ? (
         <DialogPrimitive.Close
           className={cn(
-            'absolute right-4 top-4 flex h-6 w-6 items-center justify-center rounded-small opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer',
+            'absolute right-3.5 top-3.5 flex h-8 w-8 items-center justify-center rounded-small opacity-75 transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer',
             classNames?.closeButton,
           )}
         >

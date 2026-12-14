@@ -1436,53 +1436,102 @@ export const WhatsAppProvider = ({
       activeCallIdRef.current = callId;
       const channelId = extractChannelId(channelCid);
       const nowIso = new Date().toISOString();
+      const memberIds = Array.from(new Set([myProfile.id, ...ch.members.map((m) => m.id)]));
 
-      void acquireLocalMedia({ initialVideo: wantVideo }).then(async (stream) => {
-        const hasAudio = stream ? stream.getAudioTracks().some((t) => t.enabled) : false;
-        const hasVideo = stream ? stream.getVideoTracks().some((t) => t.enabled) : false;
-        const memberIds = Array.from(new Set([myProfile.id, ...ch.members.map((m) => m.id)]));
-
-        await setDoc(doc(db, 'chat_calls', callId), {
-          cid: `default:${callId}`,
-          callId,
-          channelId,
-          channelCid,
-          createdBy: myProfile.id,
-          createdByName: myProfile.name,
-          createdByImage: myProfile.image,
-          state: ch.isDirect ? 'ringing' : 'joined',
-          members: memberIds,
-          participants: {
-            [myProfile.id]: {
-              id: myProfile.id,
-              name: myProfile.name,
-              image: myProfile.image,
-              audioEnabled: hasAudio,
-              videoEnabled: hasVideo,
-              screenSharing: false,
-            },
+      // Tampilkan panel panggilan secara optimis agar tombol VC selalu langsung merespons
+      const optimisticSession: WaCallSession = {
+        cid: `default:${callId}`,
+        callId,
+        channelCid,
+        createdBy: myProfile.id,
+        createdByName: myProfile.name,
+        createdByImage: myProfile.image,
+        state: ch.isDirect ? 'ringing' : 'joined',
+        participants: [
+          {
+            id: myProfile.id,
+            name: myProfile.name,
+            image: myProfile.image,
+            audioEnabled: true,
+            videoEnabled: wantVideo,
+            screenSharing: false,
           },
-          createdAt: nowIso,
-        });
+        ],
+        createdAt: nowIso,
+      };
+      setCalls((prev) => [
+        optimisticSession,
+        ...prev.filter((c) => c.callId !== callId),
+      ]);
 
-        const sysMsg = {
-          id: `sys-call-${callId}`,
-          cid: channelCid,
-          type: 'system',
-          text: wantVideo
-            ? `${myProfile.name} memulai panggilan video`
-            : `${myProfile.name} memulai obrolan suara (VC)`,
-          user: { id: 'system', name: 'Sistem', image: '' },
-          parentId: null,
-          replyCount: 0,
-          createdAt: nowIso,
-        };
-        await setDoc(doc(db, 'chat_channels', channelId, 'messages', sysMsg.id), sysMsg);
-        await updateDoc(doc(db, 'chat_channels', channelId), {
-          lastMessage: sysMsg,
-          lastMessageAt: nowIso,
-        }).catch(() => {});
-      });
+      void acquireLocalMedia({ initialVideo: wantVideo })
+        .then(async (stream) => {
+          const hasAudio = stream ? stream.getAudioTracks().some((t) => t.enabled) : false;
+          const hasVideo = stream ? stream.getVideoTracks().some((t) => t.enabled) : false;
+
+          setCalls((prev) =>
+            prev.map((c) =>
+              c.callId === callId
+                ? {
+                    ...c,
+                    participants: c.participants.map((p) =>
+                      p.id === myProfile.id
+                        ? { ...p, audioEnabled: hasAudio, videoEnabled: hasVideo }
+                        : p,
+                    ),
+                  }
+                : c,
+            ),
+          );
+
+          try {
+            await setDoc(doc(db, 'chat_calls', callId), {
+              cid: `default:${callId}`,
+              callId,
+              channelId,
+              channelCid,
+              createdBy: myProfile.id,
+              createdByName: myProfile.name,
+              createdByImage: myProfile.image,
+              state: ch.isDirect ? 'ringing' : 'joined',
+              members: memberIds,
+              participants: {
+                [myProfile.id]: {
+                  id: myProfile.id,
+                  name: myProfile.name,
+                  image: myProfile.image,
+                  audioEnabled: hasAudio,
+                  videoEnabled: hasVideo,
+                  screenSharing: false,
+                },
+              },
+              createdAt: nowIso,
+            });
+          } catch {
+            setMediaNotice('Panggilan aktif di mode lokal (sinkronisasi server sedang terganggu).');
+          }
+
+          const sysMsg = {
+            id: `sys-call-${callId}`,
+            cid: channelCid,
+            type: 'system',
+            text: wantVideo
+              ? `${myProfile.name} memulai panggilan video`
+              : `${myProfile.name} memulai obrolan suara (VC)`,
+            user: { id: 'system', name: 'Sistem', image: '' },
+            parentId: null,
+            replyCount: 0,
+            createdAt: nowIso,
+          };
+          await setDoc(doc(db, 'chat_channels', channelId, 'messages', sysMsg.id), sysMsg).catch(() => {});
+          await updateDoc(doc(db, 'chat_channels', channelId), {
+            lastMessage: sysMsg,
+            lastMessageAt: nowIso,
+          }).catch(() => {});
+        })
+        .catch(() => {
+          setMediaNotice('Gagal mengakses perangkat suara/kamera. Anda tetap terhubung sebagai pendengar.');
+        });
     },
     [channels, acquireLocalMedia, myProfile],
   );
@@ -1490,28 +1539,60 @@ export const WhatsAppProvider = ({
   const joinCall = useCallback(
     (callId: string, options?: { initialVideo?: boolean }) => {
       activeCallIdRef.current = callId;
-      void acquireLocalMedia({ initialVideo: Boolean(options?.initialVideo) }).then(async (stream) => {
-        const hasAudio = stream ? stream.getAudioTracks().some((t) => t.enabled) : false;
-        const hasVideo = stream ? stream.getVideoTracks().some((t) => t.enabled) : false;
-        await setDoc(
-          doc(db, 'chat_calls', callId),
-          {
+      const wantVideo = Boolean(options?.initialVideo);
+
+      setCalls((prev) =>
+        prev.map((c) => {
+          if (c.callId !== callId) return c;
+          const alreadyIn = c.participants.some((p) => p.id === myProfile.id);
+          return {
+            ...c,
             state: 'joined',
-            members: arrayUnion(myProfile.id),
-            participants: {
-              [myProfile.id]: {
-                id: myProfile.id,
-                name: myProfile.name,
-                image: myProfile.image,
-                audioEnabled: hasAudio,
-                videoEnabled: hasVideo,
-                screenSharing: false,
+            participants: alreadyIn
+              ? c.participants
+              : [
+                  ...c.participants,
+                  {
+                    id: myProfile.id,
+                    name: myProfile.name,
+                    image: myProfile.image,
+                    audioEnabled: true,
+                    videoEnabled: wantVideo,
+                    screenSharing: false,
+                  },
+                ],
+          };
+        }),
+      );
+
+      void acquireLocalMedia({ initialVideo: wantVideo })
+        .then(async (stream) => {
+          const hasAudio = stream ? stream.getAudioTracks().some((t) => t.enabled) : false;
+          const hasVideo = stream ? stream.getVideoTracks().some((t) => t.enabled) : false;
+          await setDoc(
+            doc(db, 'chat_calls', callId),
+            {
+              state: 'joined',
+              members: arrayUnion(myProfile.id),
+              participants: {
+                [myProfile.id]: {
+                  id: myProfile.id,
+                  name: myProfile.name,
+                  image: myProfile.image,
+                  audioEnabled: hasAudio,
+                  videoEnabled: hasVideo,
+                  screenSharing: false,
+                },
               },
             },
-          },
-          { merge: true },
-        ).catch(() => {});
-      });
+            { merge: true },
+          ).catch(() => {
+            setMediaNotice('Gagal menyinkronkan status panggilan ke server.');
+          });
+        })
+        .catch(() => {
+          setMediaNotice('Gagal mengakses perangkat suara/kamera. Anda bergabung sebagai pendengar.');
+        });
     },
     [acquireLocalMedia, myProfile],
   );
@@ -1520,6 +1601,20 @@ export const WhatsAppProvider = ({
     (callId: string) => {
       const target = calls.find((c) => c.callId === callId);
       stopAllMediaAndPeers();
+
+      // Tutup panel panggilan secara optimis agar respons langsung terasa di semua perangkat
+      setCalls((prev) =>
+        prev
+          .map((c) => {
+            if (c.callId !== callId) return c;
+            const remaining = c.participants.filter((p) => p.id !== myProfile.id);
+            if (remaining.length === 0 || (c.state === 'ringing' && c.createdBy === myProfile.id)) {
+              return { ...c, state: 'ended' as const, participants: [] };
+            }
+            return { ...c, participants: remaining };
+          })
+          .filter((c) => c.state !== 'ended'),
+      );
 
       void (async () => {
         const callRef = doc(db, 'chat_calls', callId);

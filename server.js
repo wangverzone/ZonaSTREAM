@@ -51,14 +51,19 @@ function hashOtp(code, salt) {
   return crypto.scryptSync(code, salt, 32);
 }
 
+const EPHEMERAL_OTP_SECRET = crypto.randomBytes(32);
+
 function getOtpSigningKey() {
   const seed =
     process.env.OTP_SECRET?.trim() ||
     process.env.TURNSTILE_SECRET_KEY?.trim() ||
-    process.env.VERCEL_PROJECT_ID?.trim() ||
-    process.env.VERCEL_URL?.trim() ||
-    'zonastream-stateless-otp-v1';
-  return crypto.createHash('sha256').update(seed).digest();
+    process.env.TELEGRAM_BOT_TOKEN?.trim() ||
+    process.env.VERCEL_DEPLOYMENT_ID?.trim() ||
+    process.env.VERCEL_PROJECT_ID?.trim();
+  if (seed) {
+    return crypto.createHash('sha256').update(seed).digest();
+  }
+  return EPHEMERAL_OTP_SECRET;
 }
 
 function createSignedOtpToken({ email, salt, hashHex, expiresAt }) {
@@ -306,7 +311,7 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
           scriptSrc: [
             "'self'",
             "'unsafe-inline'",
-            "'unsafe-eval'",
+            ...(!IS_PROD ? ["'unsafe-eval'"] : []),
             'https://challenges.cloudflare.com',
             'https://apis.google.com',
             'https://www.gstatic.com',
@@ -336,10 +341,18 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
             'https://*.vidlink.pro',
             'https://www.2embed.cc',
             'https://*.2embed.cc',
+            'https://vidfast.pro',
+            'https://*.vidfast.pro',
+            'https://player.vidfast.vc',
+            'https://*.vidfast.vc',
             'https://www.2embed.skin',
             'https://*.2embed.skin',
             'https://vidsrc.buzz',
             'https://*.vidsrc.buzz',
+            'https://vidsrc.pm',
+            'https://*.vidsrc.pm',
+            'https://vidprime.top',
+            'https://*.vidprime.top',
             'https://vidsrc.to',
             'https://*.vidsrc.to',
             'https://vidsrc.me',
@@ -405,14 +418,20 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
     }),
   );
 
-  app.use(express.json({ limit: '16kb' }));
+  // Skip batas 16kb pada endpoint webhook Telegram (menggunakan parser 256kb khusus)
+  const defaultJsonParser = express.json({ limit: '16kb' });
+  app.use((req, res, next) => {
+    if (req.path === '/api/telegram/webhook') return next();
+    return defaultJsonParser(req, res, next);
+  });
 
-  // Rate Limiter global pelindung seluruh jalur /api/*
+  // Rate Limiter global pelindung seluruh jalur /api/* (kecuali webhook Telegram yang punya limiter sendiri)
   const apiGlobalLimiter = rateLimit({
     windowMs: 60 * 1000,
     max: 180,
     standardHeaders: true,
     legacyHeaders: false,
+    skip: (req) => req.path === '/telegram/webhook',
     message: {
       ok: false,
       error: 'Terlalu banyak permintaan. Silakan tunggu sejenak sebelum mencoba lagi.',
@@ -496,8 +515,7 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
   ]);
 
   function getTmdbApiKey() {
-    const key =
-      process.env.TMDB_API_KEY?.trim() || '773318f6390372417c9a397be1eb27a9';
+    const key = process.env.TMDB_API_KEY?.trim();
     if (!key || key === 'YOUR_TMDB_API_KEY') return null;
     return key;
   }
@@ -512,6 +530,8 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
     }
     const resp = await fetch(url.toString(), {
       headers: { Accept: 'application/json' },
+      redirect: 'error',
+      signal: AbortSignal.timeout(9000),
     });
     if (!resp.ok) {
       throw new Error(`TMDB_HTTP_${resp.status}`);
@@ -631,13 +651,72 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
   const VISITOR_TTL_MS = 45 * 1000;
   const MAX_ACTIVE_VISITORS = 5000;
 
+  const ALLOWED_DEFAULT_SERVERS = new Set([
+    'artplayer',
+    'server1',
+    'server2',
+    'server3',
+    'server4',
+  ]);
+  const SERVER_LABELS = {
+    artplayer: 'ArtPlayer HD',
+    server1: 'Server 1 (VidSrc)',
+    server2: 'Server 2 (VidLink)',
+    server3: 'Server 3 (2Embed)',
+    server4: 'Server 4 (VidFast)',
+  };
+
   const siteControl = {
     /** @type {'online' | 'busy'} */
     csStatus: 'online',
     announcement: '',
     maintenanceMode: false,
-    awaitingAnnouncement: false,
+    /** @type {'artplayer' | 'server1' | 'server2' | 'server3' | 'server4'} */
+    defaultServer: 'server1',
+    liveChatEnabled: true,
+    registrationOpen: true,
+    autoFallbackServer: true,
   };
+
+  /** @type {Map<string, { mode: 'announcement' | 'reply'; sessionId?: string; expiresAt: number }>} */
+  const adminPromptState = new Map();
+
+  function getPublicSiteControlPayload() {
+    return {
+      csStatus: siteControl.csStatus,
+      announcement: siteControl.announcement,
+      maintenanceMode: siteControl.maintenanceMode,
+      defaultServer: siteControl.defaultServer,
+      liveChatEnabled: siteControl.liveChatEnabled,
+      registrationOpen: siteControl.registrationOpen,
+      autoFallbackServer: siteControl.autoFallbackServer,
+    };
+  }
+
+  function setAdminPrompt(chatId, state) {
+    if (chatId == null) return;
+    adminPromptState.set(String(chatId), {
+      ...state,
+      expiresAt: Date.now() + 5 * 60 * 1000,
+    });
+  }
+
+  function clearAdminPrompt(chatId) {
+    if (chatId == null) return;
+    adminPromptState.delete(String(chatId));
+  }
+
+  function getActiveAdminPrompt(chatId) {
+    if (chatId == null) return null;
+    const key = String(chatId);
+    const entry = adminPromptState.get(key);
+    if (!entry) return null;
+    if (Date.now() > entry.expiresAt) {
+      adminPromptState.delete(key);
+      return null;
+    }
+    return entry;
+  }
 
   /**
    * @type {Map<string, {
@@ -717,6 +796,7 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
     try {
       const res = await fetch(url, {
         signal: controller.signal,
+        redirect: 'error',
         headers: { Accept: 'application/json', 'User-Agent': 'ZonaSTREAM/1.0' },
       });
       if (!res.ok) return null;
@@ -1058,16 +1138,83 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
 
   function getTelegramCredentials() {
     const token = process.env.TELEGRAM_BOT_TOKEN?.trim() || '';
-    const adminId = process.env.TELEGRAM_ADMIN_ID?.trim() || '';
+    const rawAdmin = process.env.TELEGRAM_ADMIN_ID?.trim() || '';
     if (
       !token ||
-      !adminId ||
+      !rawAdmin ||
       token === 'YOUR_TELEGRAM_BOT_TOKEN' ||
-      adminId === 'YOUR_TELEGRAM_ADMIN_ID'
+      rawAdmin === 'YOUR_TELEGRAM_ADMIN_ID'
     ) {
       return null;
     }
-    return { token, adminId };
+    const adminIds = rawAdmin
+      .split(',')
+      .map((id) => id.trim())
+      .filter((id) => /^-?\d{5,20}$/.test(id));
+    if (adminIds.length === 0) return null;
+    return { token, adminId: adminIds[0], adminIds };
+  }
+
+  function getTelegramWebhookSecret(token) {
+    const explicit = process.env.TELEGRAM_WEBHOOK_SECRET?.trim() || '';
+    if (explicit && /^[A-Za-z0-9_-]{8,256}$/.test(explicit)) {
+      return explicit;
+    }
+    if (!token) return '';
+    return crypto
+      .createHmac('sha256', token)
+      .update('zonastream-tg-webhook-v1')
+      .digest('hex')
+      .slice(0, 48);
+  }
+
+  function resolvePublicBaseUrl(req) {
+    const reqCandidate = (() => {
+      if (!req) return '';
+      const forwardedHost = String(req.headers?.['x-forwarded-host'] || req.headers?.host || '')
+        .split(',')[0]
+        .trim();
+      const forwardedProto = String(req.headers?.['x-forwarded-proto'] || req.protocol || '')
+        .split(',')[0]
+        .trim()
+        .toLowerCase();
+      if (
+        forwardedHost &&
+        (forwardedProto === 'https' ||
+          forwardedHost.endsWith('.vercel.app') ||
+          forwardedHost.endsWith('.run.app'))
+      ) {
+        return `https://${forwardedHost}`;
+      }
+      return '';
+    })();
+
+    const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.replace(/^https?:\/\//i, '')}`
+      : '';
+    const vercelPreview = process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL.replace(/^https?:\/\//i, '')}`
+      : '';
+
+    const candidates = isServerless
+      ? [vercelProd, reqCandidate, process.env.APP_URL, vercelPreview]
+      : [process.env.APP_URL, reqCandidate, vercelProd, vercelPreview];
+
+    for (const raw of candidates) {
+      const clean = sanitizeHttpUrl(raw || '');
+      if (!clean) continue;
+      try {
+        const u = new URL(clean);
+        const host = u.hostname.toLowerCase();
+        const isLocal = host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0';
+        if (u.protocol === 'https:' && !isLocal) {
+          return `${u.protocol}//${u.host}`;
+        }
+      } catch {
+        // lanjut kandidat berikutnya
+      }
+    }
+    return null;
   }
 
   function buildCsInlineKeyboard(sessionId, status, buttonUrl, isBlocked = false) {
@@ -1141,6 +1288,9 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
     const activeTickets = Array.from(csSessions.values()).filter((s) => s.status !== 'resolved').length;
     const csBadge = siteControl.csStatus === 'online' ? '🟢 Online' : '🔴 Sibuk';
     const maintBadge = siteControl.maintenanceMode ? '🔒 AKTIF' : '🔓 OFF';
+    const srvBadge = SERVER_LABELS[siteControl.defaultServer] || siteControl.defaultServer;
+    const chatBadge = siteControl.liveChatEnabled ? '🟢 ON' : '🔴 OFF';
+    const regBadge = siteControl.registrationOpen ? '🟢 BUKA' : '🔴 TUTUP';
     const annText = siteControl.announcement
       ? `"${escapeTelegramHtml(siteControl.announcement.slice(0, 80))}${siteControl.announcement.length > 80 ? '…' : ''}"`
       : '<i>Tidak ada pengumuman aktif</i>';
@@ -1150,25 +1300,30 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
       '',
       '<blockquote>' +
         `👥 <b>Pengunjung Online:</b> <b>${snap.totalOnline}</b> (${snap.members} Member • ${snap.guests} Tamu)\n` +
-        `📋 <b>Tiket CS Aktif:</b> <b>${activeTickets}</b> tiket menunggu\n` +
-        `💬 <b>Status CS:</b> ${csBadge}\n` +
+        `📋 <b>Tiket CS Aktif:</b> <b>${activeTickets}</b> tiket menunggu • 🚫 Blokir: <b>${blockedSessions.size + blockedIps.size}</b>\n` +
+        `🎬 <b>Server Default:</b> ${escapeTelegramHtml(srvBadge)} • ⚡ Fallback: ${siteControl.autoFallbackServer ? 'ON' : 'OFF'}\n` +
+        `💬 <b>Live Chat Web:</b> ${chatBadge} (${csBadge}) • 📝 <b>Daftar Akun:</b> ${regBadge}\n` +
         `🛠️ <b>Mode Maintenance:</b> ${maintBadge}\n` +
         `📢 <b>Pengumuman:</b> ${annText}` +
         '</blockquote>',
       '',
       `🕒 <i>Diperbarui: ${formatWibClock()} WIB</i>`,
-      '<i>Pilih menu di bawah atau ketik /pengumuman, /balas, /blokir.</i>',
+      '<i>Semua kontrol tersedia penuh lewat tombol di bawah.</i>',
     ].join('\n');
 
     const reply_markup = {
       inline_keyboard: [
         [
           { text: '📊 Live Monitoring', callback_data: 'adm:mon:overview' },
-          { text: '🔍 Cek Detail User & IP', callback_data: 'adm:users:list:0' },
+          { text: '🔍 User & IP', callback_data: 'adm:users:list:0' },
         ],
         [
           { text: '📋 Tiket CS Aktif', callback_data: 'adm:tickets' },
+          { text: '⚙️ Kontrol Fitur & Server', callback_data: 'adm:ctrl:menu' },
+        ],
+        [
           { text: '📢 Pengumuman Web', callback_data: 'adm:ann:menu' },
+          { text: `🚫 Daftar Blokir (${blockedSessions.size + blockedIps.size})`, callback_data: 'adm:blocked:list:0' },
         ],
         [
           {
@@ -1193,6 +1348,110 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
     return { text, reply_markup };
   }
 
+  function buildSiteControlsView() {
+    const srvLabel = SERVER_LABELS[siteControl.defaultServer] || siteControl.defaultServer;
+    const text = [
+      '⚙️ <b>KONTROL FITUR &amp; SERVER — ZONASTREAM</b>',
+      '',
+      '<blockquote>' +
+        `🎬 <b>Server Pemutar Default:</b> ${escapeTelegramHtml(srvLabel)}\n` +
+        `⚡ <b>Auto-Fallback Server:</b> ${siteControl.autoFallbackServer ? '🟢 AKTIF' : '🔴 NONAKTIF'}\n` +
+        `💬 <b>Widget Live Chat Web:</b> ${siteControl.liveChatEnabled ? '🟢 TAMPIL' : '🔴 DISEMBUNYIKAN'}\n` +
+        `📝 <b>Pendaftaran Akun Baru:</b> ${siteControl.registrationOpen ? '🟢 DIBUKA' : '🔴 DITUTUP'}\n` +
+        `🗂️ <b>Entri Cache TMDB:</b> ${tmdbCache.size} entri` +
+        '</blockquote>',
+      '',
+      `🕒 <i>Sinkron otomatis ke seluruh perangkat: ${formatWibClock()} WIB</i>`,
+    ].join('\n');
+
+    const srvBtn = (id, shortLabel) => ({
+      text: siteControl.defaultServer === id ? `${shortLabel} ✓` : shortLabel,
+      callback_data: `adm:ctrl:srv:${id}`,
+    });
+
+    return {
+      text,
+      reply_markup: {
+        inline_keyboard: [
+          [srvBtn('artplayer', '🎬 ArtPlayer HD'), srvBtn('server1', 'S1 VidSrc')],
+          [srvBtn('server2', 'S2 VidLink'), srvBtn('server3', 'S3 2Embed'), srvBtn('server4', 'S4 VidFast')],
+          [
+            {
+              text: siteControl.liveChatEnabled ? '💬 Live Chat: ON ✓' : '💬 Live Chat: OFF',
+              callback_data: 'adm:ctrl:chat',
+            },
+            {
+              text: siteControl.registrationOpen ? '📝 Daftar Akun: BUKA' : '📝 Daftar Akun: TUTUP',
+              callback_data: 'adm:ctrl:reg',
+            },
+          ],
+          [
+            {
+              text: siteControl.autoFallbackServer ? '⚡ Auto-Fallback: ON ✓' : '⚡ Auto-Fallback: OFF',
+              callback_data: 'adm:ctrl:fb',
+            },
+            { text: '🧹 Bersihkan Cache TMDB', callback_data: 'adm:ctrl:cleartmdb' },
+          ],
+          [
+            { text: '🔗 Sinkron Webhook', callback_data: 'adm:ctrl:sync' },
+            { text: '🔄 Refresh', callback_data: 'adm:ctrl:menu' },
+          ],
+          [{ text: '🔙 Menu Utama', callback_data: 'adm:panel' }],
+        ],
+      },
+    };
+  }
+
+  function buildBlockedListView(page = 0) {
+    const entries = [
+      ...Array.from(blockedSessions).map((sid) => ({ kind: 's', value: sid, label: `🎫 Sesi #${sid}` })),
+      ...Array.from(blockedIps).map((ip) => ({ kind: 'i', value: ip, label: `🌐 IP ${ip}` })),
+    ];
+    const pageSize = 6;
+    const totalPages = Math.max(1, Math.ceil(entries.length / pageSize));
+    const safePage = Math.max(0, Math.min(page, totalPages - 1));
+    const slice = entries.slice(safePage * pageSize, (safePage + 1) * pageSize);
+
+    const lines = [
+      '🚫 <b>DAFTAR SESI &amp; IP DIBLOKIR — ZONASTREAM</b>',
+      '',
+    ];
+
+    const keyboard = [];
+    if (entries.length === 0) {
+      lines.push('<blockquote>✅ <i>Tidak ada sesi atau IP yang sedang diblokir saat ini.</i></blockquote>');
+    } else {
+      lines.push(
+        `<blockquote>Total diblokir: <b>${blockedSessions.size}</b> sesi • <b>${blockedIps.size}</b> IP\n<i>Ketuk tombol di bawah untuk langsung membuka blokir (Unblock).</i></blockquote>`,
+      );
+      slice.forEach((item) => {
+        keyboard.push([
+          {
+            text: `🔓 Buka Blokir ${item.label.slice(0, 26)}`,
+            callback_data: `adm:unblk:${item.kind}:${item.value}`,
+          },
+        ]);
+      });
+      if (totalPages > 1) {
+        const nav = [];
+        if (safePage > 0) nav.push({ text: '⬅️ Sebelumnya', callback_data: `adm:blocked:list:${safePage - 1}` });
+        if (safePage < totalPages - 1) nav.push({ text: 'Berikutnya ➡️', callback_data: `adm:blocked:list:${safePage + 1}` });
+        if (nav.length > 0) keyboard.push(nav);
+      }
+      keyboard.push([{ text: '🧹 Buka Semua Blokir', callback_data: 'adm:blocked:clear' }]);
+    }
+
+    lines.push('');
+    lines.push(`🕒 <i>Diperbarui: ${formatWibClock()} WIB</i>`);
+
+    keyboard.push([
+      { text: '🔄 Refresh', callback_data: `adm:blocked:list:${safePage}` },
+      { text: '🔙 Menu Utama', callback_data: 'adm:panel' },
+    ]);
+
+    return { text: lines.join('\n'), reply_markup: { inline_keyboard: keyboard } };
+  }
+
   function buildAnnouncementMenuView() {
     const currentAnn = siteControl.announcement
       ? `<i>"${escapeTelegramHtml(siteControl.announcement)}"</i>`
@@ -1204,15 +1463,22 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
         '',
         `<blockquote>📌 <b>Status Aktif:</b>\n${currentAnn}</blockquote>`,
         '',
-        '<i>Atau kirim cepat: <code>/pengumuman Teks pengumuman Anda</code></i>',
+        '<i>Pilih tombol preset instan di bawah atau tulis pengumuman kustom.</i>',
       ].join('\n'),
       reply_markup: {
         inline_keyboard: [
           [
-            { text: '✍️ Pasang Pengumuman', callback_data: 'adm:ann:prompt' },
+            { text: '✍️ Tulis Kustom', callback_data: 'adm:ann:prompt' },
             { text: '🧹 Hapus Pengumuman', callback_data: 'adm:ann:clear' },
           ],
-          [{ text: '🔙 Menu Utama', callback_data: 'adm:panel' }],
+          [
+            { text: '⚡ Preset: Update Server', callback_data: 'adm:ann:preset:update' },
+            { text: '🎬 Preset: Rilis Baru', callback_data: 'adm:ann:preset:new' },
+          ],
+          [
+            { text: '🛠️ Preset: Perbaikan', callback_data: 'adm:ann:preset:maint' },
+            { text: '🔙 Menu Utama', callback_data: 'adm:panel' },
+          ],
         ],
       },
     };
@@ -1509,21 +1775,108 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
       `🕒 <i>Zona Waktu: ${escapeTelegramHtml(entry.timezone)} • Update: ${formatWibClock()} WIB</i>`,
     ].join('\n');
 
+    const detailKeyboard = [
+      [
+        { text: '🔄 Refresh Info User', callback_data: `adm:u:${entry.key}` },
+        {
+          text: isBlocked ? '🔓 Buka Blokir IP/Sesi' : '🚫 Blokir IP / Sesi Ini',
+          callback_data: `adm:ublk:${entry.key}`,
+        },
+      ],
+    ];
+    if (entry.csSessionId) {
+      detailKeyboard.push([
+        { text: `📋 Kelola Tiket #${entry.csSessionId}`, callback_data: `adm:t:${entry.csSessionId}` },
+      ]);
+    }
+    detailKeyboard.push([
+      { text: '🔙 Daftar User', callback_data: 'adm:users:list:0' },
+      { text: '🏠 Menu Utama', callback_data: 'adm:panel' },
+    ]);
+
+    return {
+      text,
+      reply_markup: {
+        inline_keyboard: detailKeyboard,
+      },
+    };
+  }
+
+  function buildTicketDetailView(sessionId) {
+    const session = csSessions.get(sessionId);
+    if (!session) {
+      return {
+        text: `📋 <b>TIKET #${escapeTelegramHtml(sessionId)}</b>\n\n<blockquote><i>Tiket tidak ditemukan atau sudah kedaluwarsa.</i></blockquote>`,
+        reply_markup: {
+          inline_keyboard: [
+            [
+              { text: '🔙 Daftar Tiket', callback_data: 'adm:tickets' },
+              { text: '🏠 Menu Utama', callback_data: 'adm:panel' },
+            ],
+          ],
+        },
+      };
+    }
+
+    const isBlocked =
+      blockedSessions.has(sessionId) || (session.ip ? blockedIps.has(session.ip) : false);
+    const statusLabel =
+      session.status === 'resolved'
+        ? '✅ Selesai'
+        : session.status === 'checking'
+          ? '⚡ Sedang Dicek'
+          : '🆕 Baru';
+    const recentMsgs = session.messages.slice(-5);
+    const msgLines = recentMsgs.map((m) => {
+      const who = m.sender === 'admin' ? '🛡️ Admin' : m.sender === 'system' ? '⚙️ Sistem' : '👤 User';
+      return `${who}: <i>"${escapeTelegramHtml((m.text || '').slice(0, 110))}"</i>`;
+    });
+
+    const text = [
+      `📋 <b>KELOLA TIKET #${escapeTelegramHtml(sessionId)}</b>${isBlocked ? ' 🚫 <b>[DIBLOKIR]</b>' : ''}`,
+      '',
+      '<blockquote>' +
+        `👤 <b>Pengguna:</b> ${escapeTelegramHtml(session.userLabel)}\n` +
+        `📂 <b>Topik:</b> ${escapeTelegramHtml(session.category)}\n` +
+        `📌 <b>Status:</b> ${statusLabel}\n` +
+        `🌐 <b>IP:</b> <code>${escapeTelegramHtml(session.ip || 'Tidak diketahui')}</code>` +
+        '</blockquote>',
+      '',
+      `<blockquote>💬 <b>Riwayat Terbaru:</b>\n${msgLines.join('\n') || '<i>Belum ada pesan.</i>'}</blockquote>`,
+      '',
+      `🕒 <i>Diperbarui: ${formatWibClock()} WIB</i>`,
+    ].join('\n');
+
     return {
       text,
       reply_markup: {
         inline_keyboard: [
           [
-            { text: '🔄 Refresh Info User', callback_data: `adm:u:${entry.key}` },
             {
-              text: isBlocked ? '✅ Sudah Diblokir' : '🚫 Blokir IP / Sesi Ini',
-              callback_data: `adm:ublk:${entry.key}`,
+              text: session.status === 'checking' ? '⚡ Sedang Dicek ✓' : '⚡ Sedang Dicek',
+              callback_data: `adm:ta:check:${sessionId}`,
+            },
+            {
+              text: session.status === 'resolved' ? '✅ Sudah Selesai' : '✅ Tandai Selesai',
+              callback_data: `adm:ta:resolve:${sessionId}`,
             },
           ],
           [
-            { text: '🔙 Daftar User', callback_data: 'adm:users:list:0' },
-            { text: '🏠 Menu Utama', callback_data: 'adm:panel' },
+            { text: '🎬 Video Diperbaiki', callback_data: `adm:ta:fixed:${sessionId}` },
+            { text: '⏳ Mohon Tunggu', callback_data: `adm:ta:wait:${sessionId}` },
           ],
+          [
+            { text: '💬 Balas Kustom', callback_data: `adm:treply:${sessionId}` },
+            {
+              text: isBlocked ? '🔓 Buka Blokir' : '🚫 Blokir Spammer',
+              callback_data: `adm:ta:block:${sessionId}`,
+            },
+          ],
+          [
+            { text: '🔍 Detail User & IP', callback_data: `adm:u:t:${sessionId}` },
+            { text: '🔙 Daftar Tiket', callback_data: 'adm:tickets' },
+          ],
+          [{ text: '🏠 Menu Utama', callback_data: 'adm:panel' }],
         ],
       },
     };
@@ -1559,12 +1912,12 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
 
       for (let i = 0; i < shown.length; i += 2) {
         const row = [
-          { text: `🔍 #${shown[i].id}`, callback_data: `adm:u:t:${shown[i].id}` },
+          { text: `💬 Kelola #${shown[i].id}`, callback_data: `adm:t:${shown[i].id}` },
         ];
         if (shown[i + 1]) {
           row.push({
-            text: `🔍 #${shown[i + 1].id}`,
-            callback_data: `adm:u:t:${shown[i + 1].id}`,
+            text: `💬 Kelola #${shown[i + 1].id}`,
+            callback_data: `adm:t:${shown[i + 1].id}`,
           });
         }
         keyboard.push(row);
@@ -1574,7 +1927,7 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
         lines.push(`<i>…dan ${allTickets.length - 6} tiket aktif lainnya.</i>`);
       }
       lines.push('');
-      lines.push('💡 <i>Balas cepat: <code>/balas ZS-XXXX Pesan Anda</code></i>');
+      lines.push('💡 <i>Klik tiket di atas untuk balas instan lewat tombol penuh.</i>');
     }
 
     lines.push('');
@@ -1662,6 +2015,92 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
   /** @type {Bot | null} */
   let telegramBot = null;
   let telegramAdminId = null;
+  /** @type {Set<string>} */
+  const telegramAdminIds = new Set();
+  let telegramWebhookSecret = '';
+  /** @type {Promise<void> | null} */
+  let telegramBotInitPromise = null;
+  /** @type {Set<number>} */
+  const processedTelegramUpdateIds = new Set();
+
+  const telegramBotState = {
+    /** @type {'disabled' | 'polling' | 'webhook'} */
+    mode: 'disabled',
+    pollingActive: false,
+    /** @type {string | null} */
+    webhookUrl: null,
+    webhookRegistered: false,
+    webhookLastAttemptAt: 0,
+    /** @type {string | null} */
+    botUsername: null,
+    /** @type {string | null} */
+    lastError: null,
+  };
+
+  function isAuthorizedTelegramAdmin(chatId, userId) {
+    const cid = chatId != null ? String(chatId) : '';
+    const uid = userId != null ? String(userId) : '';
+    return (cid && telegramAdminIds.has(cid)) || (uid && telegramAdminIds.has(uid));
+  }
+
+  async function ensureTelegramBotInitialized() {
+    if (!telegramBot) return;
+    if (!telegramBotInitPromise) {
+      telegramBotInitPromise = telegramBot
+        .init()
+        .then(() => {
+          telegramBotState.botUsername = telegramBot?.botInfo?.username || null;
+        })
+        .catch((err) => {
+          telegramBotInitPromise = null;
+          telegramBotState.lastError = String(err?.message || err);
+          throw err;
+        });
+    }
+    await telegramBotInitPromise;
+  }
+
+  /** @type {Promise<boolean> | null} */
+  let webhookSyncInFlight = null;
+
+  async function ensureTelegramWebhookRegistered(req, { force = false } = {}) {
+    if (!telegramBot || enablePolling || !telegramWebhookSecret) return false;
+    const baseUrl = resolvePublicBaseUrl(req);
+    if (!baseUrl) return false;
+    const targetUrl = `${baseUrl}/api/telegram/webhook`;
+    if (!force && telegramBotState.webhookRegistered && telegramBotState.webhookUrl === targetUrl) {
+      return true;
+    }
+    const now = Date.now();
+    if (!force && now - telegramBotState.webhookLastAttemptAt < 60 * 1000) {
+      return telegramBotState.webhookRegistered;
+    }
+    if (webhookSyncInFlight) return webhookSyncInFlight;
+
+    telegramBotState.webhookLastAttemptAt = now;
+    webhookSyncInFlight = (async () => {
+      try {
+        await ensureTelegramBotInitialized().catch(() => {});
+        await telegramBot.api.setWebhook({
+          url: targetUrl,
+          secret_token: telegramWebhookSecret,
+          allowed_updates: ['message', 'callback_query'],
+          drop_pending_updates: false,
+        });
+        telegramBotState.webhookUrl = targetUrl;
+        telegramBotState.webhookRegistered = true;
+        telegramBotState.lastError = null;
+        return true;
+      } catch (err) {
+        telegramBotState.lastError = String(err?.message || err);
+        console.warn('[CS Telegram] Gagal registrasi webhook otomatis:', telegramBotState.lastError);
+        return false;
+      } finally {
+        webhookSyncInFlight = null;
+      }
+    })();
+    return webhookSyncInFlight;
+  }
 
   async function safeEditTelegramMessage(api, chatId, messageId, payload) {
     try {
@@ -1700,10 +2139,16 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
   if (tgCreds) {
     try {
       telegramAdminId = tgCreds.adminId;
+      for (const id of tgCreds.adminIds) {
+        telegramAdminIds.add(id);
+      }
+      telegramWebhookSecret = getTelegramWebhookSecret(tgCreds.token);
       telegramBot = new Bot(tgCreds.token);
+      telegramBotState.mode = enablePolling ? 'polling' : 'webhook';
 
       telegramBot.catch((err) => {
-        console.warn('[CS Telegram] Handler error:', err?.message || err);
+        telegramBotState.lastError = String(err?.message || err);
+        console.warn('[CS Telegram] Handler error:', telegramBotState.lastError);
       });
 
       // Handler pesan masuk: khusus Admin terdaftar (100% kontrol manusia, tanpa AI auto-reply)
@@ -1711,21 +2156,42 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
         try {
           const msg = ctx.message;
           if (!msg || !telegramAdminId) return;
-          const isAuthorizedAdmin =
-            String(msg.chat?.id) === String(telegramAdminId) ||
-            String(msg.from?.id) === String(telegramAdminId);
-          if (!isAuthorizedAdmin) return;
           if (typeof msg.text !== 'string') return;
 
           const text = msg.text.trim();
           if (!text) return;
 
+          const replyChatId = msg.chat?.id ?? telegramAdminId;
+          if (!isAuthorizedTelegramAdmin(msg.chat?.id, msg.from?.id)) {
+            if (/^\/(start|panel)(?:@\w+)?$/i.test(text)) {
+              await ctx.api.sendMessage({
+                chat_id: replyChatId,
+                text: 'Halo! Bot ini adalah Pusat Kendali Admin ZonaSTREAM. Akses perintah dibatasi hanya untuk Admin terdaftar.',
+              });
+            }
+            return;
+          }
+
           // 1. /start atau /panel -> Tampilkan Panel Utama Admin
           if (/^\/(start|panel)(?:@\w+)?$/i.test(text)) {
-            siteControl.awaitingAnnouncement = false;
+            clearAdminPrompt(replyChatId);
             const view = buildMainPanelView();
             await ctx.api.sendMessage({
-              chat_id: telegramAdminId,
+              chat_id: replyChatId,
+              text: view.text,
+              parse_mode: 'HTML',
+              link_preview_options: { is_disabled: true },
+              reply_markup: view.reply_markup,
+            });
+            return;
+          }
+
+          // 1b. /kontrol -> Buka Menu Kontrol Fitur & Server
+          if (/^\/kontrol(?:@\w+)?$/i.test(text)) {
+            clearAdminPrompt(replyChatId);
+            const view = buildSiteControlsView();
+            await ctx.api.sendMessage({
+              chat_id: replyChatId,
               text: view.text,
               parse_mode: 'HTML',
               link_preview_options: { is_disabled: true },
@@ -1740,16 +2206,16 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
             const annBody = sanitizeText(annMatch[1] || '', 240);
             if (!annBody) {
               await ctx.api.sendMessage({
-                chat_id: telegramAdminId,
-                text: '📢 Format: <code>/pengumuman Teks pengumuman untuk pengunjung</code>\nGunakan tombol 🧹 Hapus Pengumuman di /panel untuk menghapus.',
+                chat_id: replyChatId,
+                text: '📢 Format: <code>/pengumuman Teks pengumuman untuk pengunjung</code>\nAtau kelola langsung lewat tombol di /panel.',
                 parse_mode: 'HTML',
               });
               return;
             }
             siteControl.announcement = annBody;
-            siteControl.awaitingAnnouncement = false;
+            clearAdminPrompt(replyChatId);
             await ctx.api.sendMessage({
-              chat_id: telegramAdminId,
+              chat_id: replyChatId,
               text: `📢 <b>Pengumuman Live Diaktifkan!</b>\n\n<i>"${escapeTelegramHtml(annBody)}"</i>\n\nBanner otomatis tampil di bagian atas website untuk seluruh pengunjung.`,
               parse_mode: 'HTML',
               reply_markup: {
@@ -1766,7 +2232,7 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
             const replyBody = sanitizeText(balasMatch[2], 1800);
             if (!targetSid || !replyBody) {
               await ctx.api.sendMessage({
-                chat_id: telegramAdminId,
+                chat_id: replyChatId,
                 text: '⚠️ Format tidak valid. Contoh: <code>/balas ZS-12AB Halo, video sudah kami perbaiki.</code>',
                 parse_mode: 'HTML',
               });
@@ -1780,16 +2246,20 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
               text: replyBody,
               createdAt: new Date().toISOString(),
             });
+            clearAdminPrompt(replyChatId);
             await ctx.api.sendMessage({
-              chat_id: telegramAdminId,
+              chat_id: replyChatId,
               text: `✅ Balasan manual terkirim ke tiket <code>#${escapeTelegramHtml(targetSid)}</code>.`,
               parse_mode: 'HTML',
               reply_parameters: { message_id: msg.message_id },
+              reply_markup: {
+                inline_keyboard: [[{ text: `📋 Buka Tiket #${targetSid}`, callback_data: `adm:t:${targetSid}` }]],
+              },
             });
             return;
           }
 
-          // 4. /blokir <ID_Tiket> -> Blokir sesi/IP pengirim spam CS
+          // 4. /blokir <ID_Tiket> & /unblokir <ID_Tiket>
           const blokirMatch = text.match(/^\/blokir(?:@\w+)?\s+(#?ZS-[A-Z0-9]{4,12})$/i);
           if (blokirMatch) {
             const targetSid = normalizeSessionId(blokirMatch[1]);
@@ -1798,9 +2268,31 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
               const existing = csSessions.get(targetSid);
               if (existing?.ip) blockedIps.add(existing.ip);
               await ctx.api.sendMessage({
-                chat_id: telegramAdminId,
+                chat_id: replyChatId,
                 text: `🚫 Tiket <code>#${escapeTelegramHtml(targetSid)}</code> berhasil diblokir dari layanan CS.`,
                 parse_mode: 'HTML',
+                reply_markup: {
+                  inline_keyboard: [[{ text: '🚫 Lihat Daftar Blokir', callback_data: 'adm:blocked:list:0' }]],
+                },
+              });
+            }
+            return;
+          }
+
+          const unblokirMatch = text.match(/^\/unblokir(?:@\w+)?\s+(#?ZS-[A-Z0-9]{4,12})$/i);
+          if (unblokirMatch) {
+            const targetSid = normalizeSessionId(unblokirMatch[1]);
+            if (targetSid) {
+              blockedSessions.delete(targetSid);
+              const existing = csSessions.get(targetSid);
+              if (existing?.ip) blockedIps.delete(existing.ip);
+              await ctx.api.sendMessage({
+                chat_id: replyChatId,
+                text: `🔓 Blokir tiket <code>#${escapeTelegramHtml(targetSid)}</code> telah dibuka kembali.`,
+                parse_mode: 'HTML',
+                reply_markup: {
+                  inline_keyboard: [[{ text: '🔙 Buka Panel Utama', callback_data: 'adm:panel' }]],
+                },
               });
             }
             return;
@@ -1820,12 +2312,12 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
               id: `adm-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
               sender: 'admin',
               senderName: 'Admin ZonaSTREAM',
-              text: text.slice(0, 2000),
+              text: sanitizeText(text, 2000),
               createdAt: new Date().toISOString(),
             });
 
             await ctx.api.sendMessage({
-              chat_id: telegramAdminId,
+              chat_id: replyChatId,
               text: `✅ Balasan terkirim ke pengunjung tiket <code>#${escapeTelegramHtml(sessionId)}</code>.`,
               parse_mode: 'HTML',
               reply_parameters: { message_id: msg.message_id },
@@ -1833,20 +2325,53 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
             return;
           }
 
-          // 6. Jika Admin baru menekan tombol "Pasang Pengumuman" lalu mengetik teks pengumuman
-          if (siteControl.awaitingAnnouncement && !text.startsWith('/')) {
-            const annBody = sanitizeText(text, 240);
-            if (annBody) {
-              siteControl.announcement = annBody;
-              siteControl.awaitingAnnouncement = false;
-              await ctx.api.sendMessage({
-                chat_id: telegramAdminId,
-                text: `📢 <b>Pengumuman Live Diaktifkan!</b>\n\n<i>"${escapeTelegramHtml(annBody)}"</i>`,
-                parse_mode: 'HTML',
-                reply_markup: {
-                  inline_keyboard: [[{ text: '🔙 Buka Panel Utama', callback_data: 'adm:panel' }]],
-                },
-              });
+          // 6. State per-Admin: balas pengumuman kustom atau balas tiket kustom via tombol
+          const activePrompt = getActiveAdminPrompt(replyChatId);
+          if (activePrompt && !text.startsWith('/')) {
+            if (activePrompt.mode === 'announcement') {
+              const annBody = sanitizeText(text, 240);
+              if (annBody) {
+                siteControl.announcement = annBody;
+                clearAdminPrompt(replyChatId);
+                await ctx.api.sendMessage({
+                  chat_id: replyChatId,
+                  text: `📢 <b>Pengumuman Live Diaktifkan!</b>\n\n<i>"${escapeTelegramHtml(annBody)}"</i>`,
+                  parse_mode: 'HTML',
+                  reply_markup: {
+                    inline_keyboard: [[{ text: '🔙 Buka Panel Utama', callback_data: 'adm:panel' }]],
+                  },
+                });
+              }
+              return;
+            }
+            if (activePrompt.mode === 'reply' && activePrompt.sessionId) {
+              const replyBody = sanitizeText(text, 1800);
+              const targetSid = activePrompt.sessionId;
+              if (replyBody) {
+                const session = getOrCreateCsSession(targetSid);
+                pushCsMessage(session, {
+                  id: `adm-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+                  sender: 'admin',
+                  senderName: 'Admin ZonaSTREAM',
+                  text: replyBody,
+                  createdAt: new Date().toISOString(),
+                });
+                clearAdminPrompt(replyChatId);
+                await ctx.api.sendMessage({
+                  chat_id: replyChatId,
+                  text: `✅ Balasan terkirim ke tiket <code>#${escapeTelegramHtml(targetSid)}</code>.`,
+                  parse_mode: 'HTML',
+                  reply_markup: {
+                    inline_keyboard: [
+                      [
+                        { text: `📋 Kelola Tiket #${targetSid}`, callback_data: `adm:t:${targetSid}` },
+                        { text: '🏠 Menu Utama', callback_data: 'adm:panel' },
+                      ],
+                    ],
+                  },
+                });
+              }
+              return;
             }
           }
         } catch (err) {
@@ -1854,14 +2379,12 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
         }
       });
 
-      // Handler seluruh tombol Inline Keyboard (Panel Admin, Live Monitoring & Aksi Tiket CS)
+      // Handler seluruh tombol Inline Keyboard (Panel Admin, Kontrol Fitur & Server, Monitoring, Blokir & Tiket CS)
       telegramBot.on('callback_query', async (ctx) => {
         try {
           const query = ctx.callbackQuery;
           if (!query || !telegramAdminId) return;
-          const callerChatId = String(query.message?.chat?.id || '');
-          const callerUserId = String(query.from?.id || '');
-          if (callerChatId !== String(telegramAdminId) && callerUserId !== String(telegramAdminId)) {
+          if (!isAuthorizedTelegramAdmin(query.message?.chat?.id, query.from?.id)) {
             await ctx.answerCallbackQuery({
               text: 'Akses ditolak.',
               show_alert: true,
@@ -1869,7 +2392,8 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
             return;
           }
 
-          const rawData = typeof query.data === 'string' ? query.data : '';
+          const rawData = typeof query.data === 'string' && query.data.length <= 64 ? query.data : '';
+          if (!rawData) return;
           const msgId = query.message?.message_id;
           const chatId = query.message?.chat?.id;
 
@@ -1878,10 +2402,97 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
             if (!msgId || !chatId) return;
 
             if (rawData === 'adm:panel') {
-              siteControl.awaitingAnnouncement = false;
+              clearAdminPrompt(chatId);
               const view = buildMainPanelView();
               await safeEditTelegramMessage(ctx.api, chatId, msgId, view);
               await ctx.answerCallbackQuery({ text: 'Dashboard diperbarui' });
+              return;
+            }
+
+            if (rawData === 'adm:ctrl:menu') {
+              clearAdminPrompt(chatId);
+              const view = buildSiteControlsView();
+              await safeEditTelegramMessage(ctx.api, chatId, msgId, view);
+              await ctx.answerCallbackQuery({ text: 'Kontrol fitur & server' });
+              return;
+            }
+
+            if (rawData.startsWith('adm:ctrl:srv:')) {
+              const targetSrv = rawData.slice('adm:ctrl:srv:'.length);
+              if (ALLOWED_DEFAULT_SERVERS.has(targetSrv)) {
+                siteControl.defaultServer = targetSrv;
+                const view = buildSiteControlsView();
+                await safeEditTelegramMessage(ctx.api, chatId, msgId, view);
+                await ctx.answerCallbackQuery({
+                  text: `🎬 Server default diubah ke ${SERVER_LABELS[targetSrv] || targetSrv}`,
+                });
+              }
+              return;
+            }
+
+            if (rawData === 'adm:ctrl:chat') {
+              siteControl.liveChatEnabled = !siteControl.liveChatEnabled;
+              const view = buildSiteControlsView();
+              await safeEditTelegramMessage(ctx.api, chatId, msgId, view);
+              await ctx.answerCallbackQuery({
+                text: siteControl.liveChatEnabled
+                  ? '💬 Live Chat Web DIAKTIFKAN'
+                  : '💬 Live Chat Web DISEMBUNYIKAN',
+              });
+              return;
+            }
+
+            if (rawData === 'adm:ctrl:reg') {
+              siteControl.registrationOpen = !siteControl.registrationOpen;
+              const view = buildSiteControlsView();
+              await safeEditTelegramMessage(ctx.api, chatId, msgId, view);
+              await ctx.answerCallbackQuery({
+                text: siteControl.registrationOpen
+                  ? '📝 Pendaftaran akun baru DIBUKA'
+                  : '📝 Pendaftaran akun baru DITUTUP',
+              });
+              return;
+            }
+
+            if (rawData === 'adm:ctrl:fb') {
+              siteControl.autoFallbackServer = !siteControl.autoFallbackServer;
+              const view = buildSiteControlsView();
+              await safeEditTelegramMessage(ctx.api, chatId, msgId, view);
+              await ctx.answerCallbackQuery({
+                text: siteControl.autoFallbackServer
+                  ? '⚡ Auto-Fallback Server DIAKTIFKAN'
+                  : '⚡ Auto-Fallback Server DIMATIKAN',
+              });
+              return;
+            }
+
+            if (rawData === 'adm:ctrl:cleartmdb') {
+              const cleared = tmdbCache.size;
+              tmdbCache.clear();
+              const view = buildSiteControlsView();
+              await safeEditTelegramMessage(ctx.api, chatId, msgId, view);
+              await ctx.answerCallbackQuery({
+                text: `🧹 Cache TMDB dibersihkan (${cleared} entri)`,
+                show_alert: true,
+              });
+              return;
+            }
+
+            if (rawData === 'adm:ctrl:sync') {
+              if (enablePolling) {
+                await ctx.answerCallbackQuery({
+                  text: telegramBotState.pollingActive
+                    ? '✅ Mode Polling Aktif & Terhubung'
+                    : '⚠️ Mode Polling sedang siaga',
+                  show_alert: true,
+                });
+              } else {
+                const ok = await ensureTelegramWebhookRegistered(null, { force: true });
+                await ctx.answerCallbackQuery({
+                  text: ok ? '✅ Webhook Telegram tersinkron' : '⚠️ Sinkronisasi webhook tertunda',
+                  show_alert: true,
+                });
+              }
               return;
             }
 
@@ -1903,6 +2514,38 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
               return;
             }
 
+            if (rawData.startsWith('adm:blocked:list:')) {
+              const pageNum = Math.max(0, Number.parseInt(rawData.split(':')[3] || '0', 10) || 0);
+              const view = buildBlockedListView(pageNum);
+              await safeEditTelegramMessage(ctx.api, chatId, msgId, view);
+              await ctx.answerCallbackQuery({ text: 'Daftar blokir diperbarui' });
+              return;
+            }
+
+            if (rawData === 'adm:blocked:clear') {
+              blockedSessions.clear();
+              blockedIps.clear();
+              const view = buildBlockedListView(0);
+              await safeEditTelegramMessage(ctx.api, chatId, msgId, view);
+              await ctx.answerCallbackQuery({ text: '🧹 Semua blokir telah dibuka' });
+              return;
+            }
+
+            if (rawData.startsWith('adm:unblk:')) {
+              const sub = rawData.slice('adm:unblk:'.length);
+              if (sub.startsWith('s:')) {
+                const sid = normalizeSessionId(sub.slice(2));
+                if (sid) blockedSessions.delete(sid);
+              } else if (sub.startsWith('i:')) {
+                const ip = sub.slice(2).trim();
+                if (net.isIP(ip)) blockedIps.delete(ip);
+              }
+              const view = buildBlockedListView(0);
+              await safeEditTelegramMessage(ctx.api, chatId, msgId, view);
+              await ctx.answerCallbackQuery({ text: '🔓 Blokir berhasil dibuka' });
+              return;
+            }
+
             if (rawData.startsWith('adm:u:')) {
               const userKey = rawData.slice('adm:u:'.length);
               const view = await buildUserDetailView(userKey);
@@ -1914,32 +2557,155 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
             if (rawData.startsWith('adm:ublk:')) {
               const userKey = rawData.slice('adm:ublk:'.length);
               const entry = findSelectableUserByKey(userKey);
+              let wasBlocked = false;
               if (entry) {
-                if (entry.csSessionId) blockedSessions.add(entry.csSessionId);
-                if (entry.visitorSid) blockedSessions.add(entry.visitorSid);
-                if (entry.ip) blockedIps.add(entry.ip);
+                wasBlocked =
+                  (entry.csSessionId && blockedSessions.has(entry.csSessionId)) ||
+                  (entry.visitorSid && blockedSessions.has(entry.visitorSid)) ||
+                  (entry.ip && blockedIps.has(entry.ip));
+                if (wasBlocked) {
+                  if (entry.csSessionId) blockedSessions.delete(entry.csSessionId);
+                  if (entry.visitorSid) blockedSessions.delete(entry.visitorSid);
+                  if (entry.ip) blockedIps.delete(entry.ip);
+                } else {
+                  if (entry.csSessionId) blockedSessions.add(entry.csSessionId);
+                  if (entry.visitorSid) blockedSessions.add(entry.visitorSid);
+                  if (entry.ip) blockedIps.add(entry.ip);
+                }
               }
               const view = await buildUserDetailView(userKey);
               await safeEditTelegramMessage(ctx.api, chatId, msgId, view);
               await ctx.answerCallbackQuery({
-                text: entry ? '🚫 IP & sesi pengguna telah diblokir' : 'Sesi tidak ditemukan',
+                text: !entry
+                  ? 'Sesi tidak ditemukan'
+                  : wasBlocked
+                    ? '🔓 Blokir IP & sesi dibuka kembali'
+                    : '🚫 IP & sesi pengguna telah diblokir',
                 show_alert: true,
               });
               return;
             }
 
             if (rawData === 'adm:tickets') {
+              clearAdminPrompt(chatId);
               const view = buildActiveTicketsView();
               await safeEditTelegramMessage(ctx.api, chatId, msgId, view);
               await ctx.answerCallbackQuery({ text: 'Daftar tiket diperbarui' });
               return;
             }
 
+            if (rawData.startsWith('adm:treply:')) {
+              const sid = normalizeSessionId(rawData.slice('adm:treply:'.length));
+              if (!sid) return;
+              setAdminPrompt(chatId, { mode: 'reply', sessionId: sid });
+              await safeEditTelegramMessage(ctx.api, chatId, msgId, {
+                text: [
+                  `💬 <b>BALAS TIKET #${escapeTelegramHtml(sid)}</b>`,
+                  '',
+                  '<blockquote>Ketik dan kirim pesan balasan Anda di chat ini. Pesan akan langsung masuk ke jendela Live Chat pengunjung.</blockquote>',
+                ].join('\n'),
+                reply_markup: {
+                  inline_keyboard: [
+                    [
+                      { text: '❌ Batal', callback_data: `adm:t:${sid}` },
+                      { text: '🏠 Menu Utama', callback_data: 'adm:panel' },
+                    ],
+                  ],
+                },
+              });
+              await ctx.answerCallbackQuery({ text: `Kirim balasan untuk #${sid}` });
+              return;
+            }
+
+            if (rawData.startsWith('adm:ta:')) {
+              const parts = rawData.split(':');
+              const act = parts[2];
+              const sid = normalizeSessionId(parts[3]);
+              if (!sid) return;
+              const session = getOrCreateCsSession(sid);
+              if (act === 'check') {
+                session.status = 'checking';
+                pushCsMessage(session, {
+                  id: `sys-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+                  sender: 'system',
+                  text: '⚡ Admin sedang memeriksa laporan Anda. Mohon tunggu sebentar...',
+                  createdAt: new Date().toISOString(),
+                });
+              } else if (act === 'resolve') {
+                session.status = 'resolved';
+                pushCsMessage(session, {
+                  id: `sys-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+                  sender: 'system',
+                  text: '✅ Laporan Anda telah ditandai selesai oleh Admin. Terima kasih telah menghubungi ZonaSTREAM!',
+                  createdAt: new Date().toISOString(),
+                });
+              } else if (act === 'fixed') {
+                session.status = 'resolved';
+                pushCsMessage(session, {
+                  id: `adm-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+                  sender: 'admin',
+                  senderName: 'Admin ZonaSTREAM',
+                  text: '🎬 Video dan server tayangan sudah diperbaiki. Silakan muat ulang pemutar atau beralih ke ArtPlayer HD / Server 1-4.',
+                  createdAt: new Date().toISOString(),
+                });
+              } else if (act === 'wait') {
+                session.status = 'checking';
+                pushCsMessage(session, {
+                  id: `adm-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+                  sender: 'admin',
+                  senderName: 'Admin ZonaSTREAM',
+                  text: '⏳ Mohon tunggu sebentar ya, laporan Anda sedang dalam antrean penanganan tim kami.',
+                  createdAt: new Date().toISOString(),
+                });
+              } else if (act === 'block') {
+                const currentlyBlocked =
+                  blockedSessions.has(sid) || (session.ip ? blockedIps.has(session.ip) : false);
+                if (currentlyBlocked) {
+                  blockedSessions.delete(sid);
+                  if (session.ip) blockedIps.delete(session.ip);
+                } else {
+                  blockedSessions.add(sid);
+                  if (session.ip) blockedIps.add(session.ip);
+                }
+              }
+              const view = buildTicketDetailView(sid);
+              await safeEditTelegramMessage(ctx.api, chatId, msgId, view);
+              await ctx.answerCallbackQuery({ text: `Tiket #${sid} diperbarui` });
+              return;
+            }
+
+            if (rawData.startsWith('adm:t:')) {
+              clearAdminPrompt(chatId);
+              const sid = normalizeSessionId(rawData.slice('adm:t:'.length));
+              if (!sid) return;
+              const view = buildTicketDetailView(sid);
+              await safeEditTelegramMessage(ctx.api, chatId, msgId, view);
+              await ctx.answerCallbackQuery({ text: `Tiket #${sid}` });
+              return;
+            }
+
             if (rawData === 'adm:ann:menu') {
-              siteControl.awaitingAnnouncement = false;
+              clearAdminPrompt(chatId);
               const view = buildAnnouncementMenuView();
               await safeEditTelegramMessage(ctx.api, chatId, msgId, view);
               await ctx.answerCallbackQuery({ text: 'Menu pengumuman dibuka' });
+              return;
+            }
+
+            if (rawData.startsWith('adm:ann:preset:')) {
+              const presetKey = rawData.slice('adm:ann:preset:'.length);
+              const presets = {
+                update: '⚡ Server streaming baru saja ditingkatkan. Gunakan ArtPlayer HD untuk pemutaran tercepat & bebas kendala.',
+                new: '🎬 Koleksi film, anime, dan donghua terbaru telah ditambahkan! Cek halaman Beranda & Populer.',
+                maint: '🛠️ Sebagian server eksternal sedang dalam pemeliharaan. Gunakan ArtPlayer HD selama proses berlangsung.',
+              };
+              if (presets[presetKey]) {
+                siteControl.announcement = presets[presetKey];
+                clearAdminPrompt(chatId);
+                const view = buildAnnouncementMenuView();
+                await safeEditTelegramMessage(ctx.api, chatId, msgId, view);
+                await ctx.answerCallbackQuery({ text: '📢 Preset pengumuman diaktifkan!' });
+              }
               return;
             }
 
@@ -1960,7 +2726,7 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
             }
 
             if (rawData === 'adm:ann:prompt') {
-              siteControl.awaitingAnnouncement = true;
+              setAdminPrompt(chatId, { mode: 'announcement' });
               await safeEditTelegramMessage(ctx.api, chatId, msgId, {
                 text: [
                   '📢 <b>PASANG PENGUMUMAN LIVE</b>',
@@ -1987,8 +2753,8 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
 
             if (rawData === 'adm:ann:clear') {
               siteControl.announcement = '';
-              siteControl.awaitingAnnouncement = false;
-              const view = buildMainPanelView();
+              clearAdminPrompt(chatId);
+              const view = buildAnnouncementMenuView();
               await safeEditTelegramMessage(ctx.api, chatId, msgId, view);
               await ctx.answerCallbackQuery({ text: '🧹 Pengumuman live telah dihapus' });
               return;
@@ -2062,7 +2828,7 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
               id: `adm-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
               sender: 'admin',
               senderName: 'Admin ZonaSTREAM',
-              text: '🎬 Video dan server tayangan sudah diperbaiki. Silakan muat ulang pemutar atau pilih Server 1/2/3 untuk menonton kembali!',
+              text: '🎬 Video dan server tayangan sudah diperbaiki. Silakan muat ulang pemutar atau beralih ke ArtPlayer HD / Server 1-4 untuk menonton kembali!',
               createdAt: new Date().toISOString(),
             });
             if (msgId && chatId) {
@@ -2100,18 +2866,26 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
               show_alert: true,
             });
           } else if (action === 'block') {
-            blockedSessions.add(sessionId);
-            if (session.ip) blockedIps.add(session.ip);
+            const nextBlocked = !isBlocked;
+            if (nextBlocked) {
+              blockedSessions.add(sessionId);
+              if (session.ip) blockedIps.add(session.ip);
+            } else {
+              blockedSessions.delete(sessionId);
+              if (session.ip) blockedIps.delete(session.ip);
+            }
             if (msgId && chatId) {
               await safeEditTelegramMarkup(
                 ctx.api,
                 chatId,
                 msgId,
-                buildCsInlineKeyboard(sessionId, session.status, mappedButtonUrl, true),
+                buildCsInlineKeyboard(sessionId, session.status, mappedButtonUrl, nextBlocked),
               );
             }
             await ctx.answerCallbackQuery({
-              text: `🚫 Pengirim #${sessionId} telah diblokir`,
+              text: nextBlocked
+                ? `🚫 Pengirim #${sessionId} telah diblokir`
+                : `🔓 Blokir #${sessionId} telah dibuka`,
               show_alert: true,
             });
           }
@@ -2121,16 +2895,125 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
       });
 
       // Jalankan long-polling di latar belakang hanya pada server persisten (non-serverless)
+      // Hapus webhook lama terlebih dahulu agar tidak terjadi bentrok HTTP 409 saat polling
       if (enablePolling) {
-        telegramBot.startPolling(undefined, { timeout: 10 }).catch((err) => {
-          console.warn('[CS Telegram] Polling sementara terganggu:', err?.message || err);
-        });
+        (async () => {
+          try {
+            await telegramBot.api.deleteWebhook({ drop_pending_updates: false }).catch(() => {});
+            await ensureTelegramBotInitialized().catch(() => {});
+            telegramBotState.pollingActive = true;
+            telegramBotState.lastError = null;
+            await telegramBot.startPolling(undefined, {
+              timeout: 10,
+              allowedUpdates: ['message', 'callback_query'],
+              retry: true,
+              onError: (err) => {
+                telegramBotState.lastError = String(err?.message || err);
+                console.warn('[CS Telegram] Polling error:', telegramBotState.lastError);
+              },
+            });
+          } catch (err) {
+            telegramBotState.pollingActive = false;
+            telegramBotState.lastError = String(err?.message || err);
+            console.warn('[CS Telegram] Polling sementara terganggu:', telegramBotState.lastError);
+          }
+        })();
       }
     } catch (err) {
-      console.warn('[CS Telegram] Gagal inisialisasi bot:', err?.message || err);
+      telegramBotState.mode = 'disabled';
+      telegramBotState.lastError = String(err?.message || err);
+      console.warn('[CS Telegram] Gagal inisialisasi bot:', telegramBotState.lastError);
       telegramBot = null;
     }
   }
+
+  const telegramWebhookLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    max: 600,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { ok: false, error: 'Terlalu banyak pembaruan webhook.' },
+  });
+
+  // POST /api/telegram/webhook — Endpoint resmi penerima update Telegram pada mode serverless (Vercel)
+  app.post(
+    '/api/telegram/webhook',
+    telegramWebhookLimiter,
+    express.json({ limit: '256kb' }),
+    async (req, res) => {
+      if (!telegramBot || !telegramWebhookSecret) {
+        return res.status(503).json({ ok: false, error: 'Bot Telegram belum dikonfigurasi.' });
+      }
+
+      const incomingSecret = String(req.headers['x-telegram-bot-api-secret-token'] || '');
+      const expectedBuf = Buffer.from(telegramWebhookSecret, 'utf8');
+      const incomingBuf = Buffer.from(incomingSecret, 'utf8');
+      if (
+        incomingBuf.length !== expectedBuf.length ||
+        !crypto.timingSafeEqual(incomingBuf, expectedBuf)
+      ) {
+        return res.status(401).json({ ok: false, error: 'Token webhook tidak valid.' });
+      }
+
+      const update = req.body;
+      if (!update || typeof update !== 'object' || typeof update.update_id !== 'number') {
+        return res.status(400).json({ ok: false, error: 'Payload update tidak valid.' });
+      }
+
+      if (processedTelegramUpdateIds.has(update.update_id)) {
+        return res.json({ ok: true, duplicate: true });
+      }
+      processedTelegramUpdateIds.add(update.update_id);
+      if (processedTelegramUpdateIds.size > 500) {
+        const oldest = processedTelegramUpdateIds.values().next().value;
+        if (oldest !== undefined) processedTelegramUpdateIds.delete(oldest);
+      }
+
+      try {
+        await ensureTelegramBotInitialized();
+        await telegramBot.handleUpdate(update);
+        return res.json({ ok: true });
+      } catch (err) {
+        telegramBotState.lastError = String(err?.message || err);
+        console.warn('[CS Telegram] Gagal memproses webhook update:', telegramBotState.lastError);
+        return res.status(500).json({ ok: false, error: 'Gagal memproses pembaruan bot.' });
+      }
+    },
+  );
+
+  const webhookSyncLimiter = rateLimit({
+    windowMs: 10 * 60 * 1000,
+    max: 6,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { ok: false, error: 'Terlalu banyak permintaan sinkronisasi webhook.' },
+  });
+
+  // POST /api/telegram/webhook-sync — Sinkronisasi manual / otomatis webhook Telegram di Vercel
+  app.post('/api/telegram/webhook-sync', webhookSyncLimiter, async (req, res) => {
+    if (!telegramBot) {
+      return res.status(503).json({
+        ok: false,
+        mode: 'disabled',
+        error: 'Bot Telegram belum dikonfigurasi pada variabel lingkungan.',
+      });
+    }
+    if (enablePolling) {
+      return res.json({
+        ok: true,
+        mode: 'polling',
+        pollingActive: telegramBotState.pollingActive,
+        botUsername: telegramBotState.botUsername,
+      });
+    }
+    const registered = await ensureTelegramWebhookRegistered(req, { force: true });
+    return res.json({
+      ok: registered,
+      mode: telegramBotState.mode,
+      webhookRegistered: telegramBotState.webhookRegistered,
+      botUsername: telegramBotState.botUsername,
+    });
+  });
 
   const analyticsPingLimiter = rateLimit({
     windowMs: 60 * 1000,
@@ -2168,24 +3051,36 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
       ensureDailyAnalyticsFresh();
       pruneInactiveVisitors();
 
+      const ip = getClientIp(req);
+      const rawSidCheck = typeof req.body?.sessionId === 'string' ? req.body.sessionId.trim() : '';
+      const csSessionCheck = normalizeSessionId(req.body?.csSessionId || '') || '';
+      if (
+        (csSessionCheck && blockedSessions.has(csSessionCheck)) ||
+        (rawSidCheck && blockedSessions.has(rawSidCheck)) ||
+        (ip && blockedIps.has(ip))
+      ) {
+        dailyAnalytics.blockedHits += 1;
+        return res.status(403).json({
+          ok: false,
+          blocked: true,
+          error: 'Akses sesi ini telah dibatasi.',
+        });
+      }
+
       const consent = req.body?.consent === 'all' ? 'all' : 'essential';
       if (consent !== 'all') {
         return res.json({
           ok: true,
-          site: {
-            announcement: siteControl.announcement,
-            maintenanceMode: siteControl.maintenanceMode,
-            csStatus: siteControl.csStatus,
-          },
+          site: getPublicSiteControlPayload(),
         });
       }
 
-      const rawSid = typeof req.body?.sessionId === 'string' ? req.body.sessionId.trim() : '';
+      const rawSid = rawSidCheck;
       if (!/^[a-zA-Z0-9_-]{6,64}$/.test(rawSid)) {
         return res.status(400).json({ ok: false, error: 'Sesi tidak valid.' });
       }
 
-      const csSessionId = normalizeSessionId(req.body?.csSessionId || '') || '';
+      const csSessionId = csSessionCheck;
       const pagePath = sanitizeText(req.body?.pagePath || '/', 160) || '/';
       const pageTitle = sanitizeText(req.body?.pageTitle || 'Beranda ZonaSTREAM', 140) || 'Beranda ZonaSTREAM';
       const userType = req.body?.userType === 'Member' ? 'Member' : 'Tamu';
@@ -2198,7 +3093,6 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
       const browser = sanitizeText(req.body?.browser || '', 60) || 'Browser Web';
       const screen = sanitizeText(req.body?.screen || '', 30) || 'Tidak diketahui';
       const timezone = sanitizeText(req.body?.timezone || '', 60) || 'Asia/Jakarta';
-      const ip = getClientIp(req);
 
       const previous = activeVisitors.get(rawSid);
       if (!previous && activeVisitors.size >= MAX_ACTIVE_VISITORS) {
@@ -2247,24 +3141,21 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
 
       return res.json({
         ok: true,
-        site: {
-          announcement: siteControl.announcement,
-          maintenanceMode: siteControl.maintenanceMode,
-          csStatus: siteControl.csStatus,
-        },
+        site: getPublicSiteControlPayload(),
       });
     } catch {
       return res.status(500).json({ ok: false, error: 'Gagal memperbarui status sesi.' });
     }
   });
 
-  // GET /api/site/status — Status pengumuman, maintenance, dan CS real-time
-  app.get('/api/site/status', (_req, res) => {
+  // GET /api/site/status — Status pengumuman, maintenance, kontrol server & fitur real-time
+  app.get('/api/site/status', (req, res) => {
+    if (isServerless && telegramBot && !telegramBotState.webhookRegistered) {
+      void ensureTelegramWebhookRegistered(req);
+    }
     return res.json({
       ok: true,
-      announcement: siteControl.announcement,
-      maintenanceMode: siteControl.maintenanceMode,
-      csStatus: siteControl.csStatus,
+      ...getPublicSiteControlPayload(),
     });
   });
 
@@ -2349,6 +3240,9 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
       let systemNotice = null;
 
       if (telegramBot && telegramAdminId) {
+        if (isServerless && !telegramBotState.webhookRegistered) {
+          void ensureTelegramWebhookRegistered(req);
+        }
         try {
           const buttonUrl = getTelegramButtonUrl(safePageUrl);
           const htmlCard = buildTelegramReportHtml({
@@ -2415,6 +3309,14 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
     if (!sessionId) {
       return res.status(400).json({ ok: false, error: 'ID sesi tidak valid.' });
     }
+    const clientIp = getClientIp(req);
+    if (blockedSessions.has(sessionId) || (clientIp && blockedIps.has(clientIp))) {
+      return res.status(403).json({
+        ok: false,
+        blocked: true,
+        error: 'Akses layanan pelanggan dibatasi untuk perangkat ini.',
+      });
+    }
     const session = csSessions.get(sessionId);
     return res.json({
       ok: true,
@@ -2426,8 +3328,15 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
     });
   });
 
-  app.get('/api/health', (_req, res) => {
+  app.get('/api/health', async (req, res) => {
     pruneInactiveVisitors();
+    if (isServerless && telegramBot && (!telegramBotState.webhookRegistered || req.query?.sync === '1')) {
+      if (req.query?.sync === '1' && Date.now() - telegramBotState.webhookLastAttemptAt > 60 * 1000) {
+        await ensureTelegramWebhookRegistered(req, { force: true }).catch(() => {});
+      } else {
+        void ensureTelegramWebhookRegistered(req);
+      }
+    }
     res.json({
       ok: true,
       service: 'ZonaSTREAM Server',
@@ -2435,9 +3344,12 @@ export async function createApp({ isServerless = IS_VERCEL, enablePolling = !IS_
       tmdbConfigured: Boolean(getTmdbApiKey()),
       turnstileConfigured: Boolean(getTurnstileSecretKey()),
       telegramCsConfigured: Boolean(telegramBot && telegramAdminId),
+      telegramMode: telegramBotState.mode,
+      telegramPollingActive: telegramBotState.pollingActive,
+      telegramWebhookRegistered: telegramBotState.webhookRegistered,
+      telegramBotUsername: telegramBotState.botUsername,
       onlineCount: activeVisitors.size,
-      csStatus: siteControl.csStatus,
-      maintenanceMode: siteControl.maintenanceMode,
+      ...getPublicSiteControlPayload(),
     });
   });
 

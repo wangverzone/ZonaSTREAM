@@ -34,7 +34,9 @@ export const GlobalPlayer = () => {
 
   const { upsertHistory } = useWatchHistory();
   const {
+    isAutoSize,
     isAutoPlay,
+    isAutoMini,
     isLoop,
     isMuted,
     isPicInPic,
@@ -44,6 +46,7 @@ export const GlobalPlayer = () => {
     isAutoPlayNextEpisode,
     isShowSkipOpEdButton,
     isAutoSkipOpEd,
+    isFastForward,
     autoShowSubtitle,
   } = useSoraSettings();
 
@@ -96,8 +99,11 @@ export const GlobalPlayer = () => {
       muted: isMuted.value,
       autoplay: isAutoPlay.value,
       pip: isPicInPic.value,
-      autoSize: false,
-      autoMini: false,
+      autoSize: isAutoSize.value,
+      autoMini: isAutoMini.value,
+      fastForward: isFastForward.value,
+      lock: true,
+      gesture: true,
       screenshot: isScreenshot.value,
       setting: true,
       loop: isLoop.value,
@@ -154,6 +160,9 @@ export const GlobalPlayer = () => {
     primarySource,
     defaultSub,
     subtitleSelector,
+    isAutoSize.value,
+    isAutoMini.value,
+    isFastForward.value,
     isMuted.value,
     isAutoPlay.value,
     isPicInPic.value,
@@ -178,7 +187,7 @@ export const GlobalPlayer = () => {
         className={cn(
           'transition-all duration-300',
           isMini
-            ? 'fixed bottom-20 right-4 z-[900] w-[300px] overflow-hidden rounded-large border border-white/15 bg-[#111116] shadow-2xl sm:bottom-6 sm:right-6 sm:w-[360px]'
+            ? 'fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-3 z-[900] w-[min(calc(100vw-24px),360px)] overflow-hidden rounded-large border border-white/15 bg-[#111116] shadow-2xl sm:bottom-6 sm:right-6 sm:w-[360px]'
             : 'relative z-20 mx-auto w-full max-w-screen-2xl px-0 pt-2 sm:px-6 xl:px-8',
         )}
       >

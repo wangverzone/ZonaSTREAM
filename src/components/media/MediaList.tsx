@@ -110,7 +110,7 @@ export const MediaListBanner = ({
 
         {/* Indikator Slide Interaktif di Pojok Kanan Bawah (5 Tayangan Unggulan) */}
         {featuredItems.length > 1 ? (
-          <div className="absolute bottom-6 right-5 z-20 flex items-center gap-3 rounded-2xl border border-white/12 bg-black/55 px-3.5 py-2.5 shadow-[0_14px_40px_rgba(0,0,0,0.65)] backdrop-blur-xl sm:bottom-10 sm:right-10 lg:right-14">
+          <div className="absolute bottom-3.5 right-3.5 z-20 flex items-center gap-2.5 rounded-2xl border border-white/12 bg-black/55 px-3 py-2 shadow-[0_14px_40px_rgba(0,0,0,0.65)] backdrop-blur-xl sm:bottom-10 sm:right-10 sm:gap-3 sm:px-3.5 sm:py-2.5 lg:right-14">
             <span className="hidden font-mono text-xs font-bold tabular-nums text-white/75 sm:inline">
               {String(activeIndex + 1).padStart(2, '0')} /{' '}
               {String(featuredItems.length).padStart(2, '0')}
@@ -377,7 +377,7 @@ export const MediaList = ({
                     {t('filter') || 'Filter'}
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="right" className="w-[340px] sm:w-[400px] overflow-y-auto">
+                <SheetContent side="right" className="w-[min(calc(100vw-24px),360px)] sm:w-[400px] overflow-y-auto">
                   <SheetHeader>
                     <SheetTitle>{t('filter') || 'Filter Tayangan'}</SheetTitle>
                   </SheetHeader>

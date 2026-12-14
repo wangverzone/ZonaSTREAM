@@ -2,16 +2,16 @@ import type { IEpisodeItem, IMedia, IPersonCredit, IPersonDetail, ISeasonSummary
 
 export const DEMO_VIDEO_SOURCES = [
   {
-    quality: '1080p',
-    url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
+    quality: 'Auto HD (HLS)',
+    url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
   },
   {
-    quality: '720p',
-    url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+    quality: '720p HD',
+    url: 'https://vjs.zencdn.net/v/oceans.mp4',
   },
   {
     quality: '480p',
-    url: 'https://www.artplayer.org/assets/sample/video.mp4',
+    url: 'https://artplayer.org/assets/sample/video.mp4',
   },
 ];
 

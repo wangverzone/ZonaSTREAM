@@ -110,6 +110,10 @@ export function useVisitorHeartbeat() {
             announcement: data.announcement,
             maintenanceMode: data.maintenanceMode,
             csStatus: data.csStatus,
+            defaultServer: data.defaultServer,
+            liveChatEnabled: data.liveChatEnabled,
+            registrationOpen: data.registrationOpen,
+            autoFallbackServer: data.autoFallbackServer,
           });
         }
       } catch {
@@ -155,6 +159,10 @@ export function useVisitorHeartbeat() {
             announcement: data.site.announcement,
             maintenanceMode: data.site.maintenanceMode,
             csStatus: data.site.csStatus,
+            defaultServer: data.site.defaultServer,
+            liveChatEnabled: data.site.liveChatEnabled,
+            registrationOpen: data.site.registrationOpen,
+            autoFallbackServer: data.site.autoFallbackServer,
           });
         }
       } catch {

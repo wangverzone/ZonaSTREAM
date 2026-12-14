@@ -120,7 +120,7 @@
     font-family: "Inter", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
     background-color: hsl(var(--theme-background-body));
     color: hsl(var(--theme-foreground));
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   h1, h2, h3, .font-display {
@@ -134,47 +134,47 @@
   }
 
   .h0 {
-    @apply text-5xl font-bold md:text-6xl !tracking-tighter text-foreground;
+    @apply text-5xl font-bold md:text-6xl tracking-tighter text-foreground;
   }
 
   h1,
   .h1 {
-    @apply text-4xl font-bold md:text-5xl !tracking-tighter text-foreground;
+    @apply text-4xl font-bold md:text-5xl tracking-tighter text-foreground;
   }
 
   h2,
   .h2 {
-    @apply text-3xl font-bold md:text-4xl !tracking-tighter text-foreground;
+    @apply text-3xl font-bold md:text-4xl tracking-tighter text-foreground;
   }
 
   h3,
   .h3 {
-    @apply text-2xl font-semibold md:text-3xl !tracking-normal text-foreground;
+    @apply text-2xl font-semibold md:text-3xl tracking-normal text-foreground;
   }
 
   h4,
   .h4 {
-    @apply text-xl font-semibold md:text-2xl !tracking-tight text-foreground;
+    @apply text-xl font-semibold md:text-2xl tracking-tight text-foreground;
   }
 
   h5,
   .h5 {
-    @apply text-lg font-medium md:text-xl !tracking-tight text-foreground;
+    @apply text-lg font-medium md:text-xl tracking-tight text-foreground;
   }
 
   h6,
   .h6 {
-    @apply text-base font-medium md:text-lg !tracking-tight text-foreground;
+    @apply text-base font-medium md:text-lg tracking-tight text-foreground;
   }
 
   body,
   p,
   .p {
-    @apply text-base !tracking-normal text-foreground;
+    @apply text-base tracking-normal text-foreground;
   }
 
   .text-display {
-    @apply text-inherit text-base !tracking-normal font-normal md:text-lg text-foreground;
+    @apply text-inherit text-base tracking-normal font-normal md:text-lg text-foreground;
   }
 
   .text-gradient {
@@ -264,14 +264,40 @@
 }
 
 /* Custom ArtPlayer glassmorphic Sora styling */
+.custom-player-subtitle .art-subtitle {
+  background-color: var(--art-subtitle-window-color, transparent);
+  border-radius: 0.5rem;
+  padding: 0.15rem 0.45rem;
+  font-size: clamp(14px, 2vw, 22px);
+}
+
 .custom-player-subtitle .art-subtitle p {
   color: var(--art-subtitle-color, #ffffff);
-  background-color: var(--art-subtitle-background-color, transparent);
-  padding: 0.25rem;
+  background-color: var(--art-subtitle-bg-color, var(--art-subtitle-background-color, transparent));
+  border-radius: 0.35rem;
+  padding: 0.2rem 0.45rem;
   margin: 0;
-  font-size: var(--art-subtitle-custom-font-size, 1rem) !important;
-  line-height: 1.5 !important;
+  font-size: var(--art-subtitle-custom-font-size, var(--art-subtitle-font-size, 100%)) !important;
+  line-height: 1.45 !important;
   text-shadow: var(--art-subtitle-text-shadow, none);
+}
+
+.sora-artplayer-container .art-video-player video {
+  object-fit: contain;
+}
+
+@media (max-width: 650px) {
+  .sora-artplayer-container .art-video-player {
+    --art-control-height: 36px;
+    --art-control-icon-size: 20px;
+    --art-bottom-height: 44px;
+    --art-padding: 8px;
+  }
+
+  .custom-player-subtitle .art-subtitle {
+    bottom: 48px !important;
+    max-width: 92%;
+  }
 }
 
 .custom-player-layer-auto-playback .art-video-player .art-layers .art-layer-auto-playback,
@@ -295,7 +321,7 @@
   box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.25) !important;
   backdrop-filter: blur(24px) contrast(1.25) saturate(2) !important;
   color: hsl(var(--theme-default-foreground)) !important;
-  font-family: "Sora", sans-serif !important;
+  font-family: var(--font-sans) !important;
   background-color: hsl(var(--theme-default) / 0.6) !important;
 }
 

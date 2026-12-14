@@ -158,7 +158,7 @@ const ExpandingHeaderSearch = () => {
       ) : (
         <form
           onSubmit={handleSubmit}
-          className="flex h-10 w-[230px] items-center gap-2 rounded-full border border-white/20 bg-[#0B0B11]/95 px-3.5 shadow-[0_10px_32px_rgba(0,0,0,0.65)] backdrop-blur-xl transition-all duration-200 focus-within:border-white/40 md:w-[270px] lg:w-[300px]"
+          className="absolute right-0 top-1/2 z-[1050] flex h-10 w-[min(calc(100vw-110px),320px)] -translate-y-1/2 items-center gap-2 rounded-full border border-white/20 bg-[#0B0B11]/95 px-3.5 shadow-[0_10px_32px_rgba(0,0,0,0.65)] backdrop-blur-xl transition-all duration-200 focus-within:border-white/40 lg:static lg:w-[270px] lg:translate-y-0 xl:w-[310px]"
         >
           <SearchIcon className="h-4 w-4 shrink-0 text-zinc-300" />
           <input
@@ -191,7 +191,7 @@ const ExpandingHeaderSearch = () => {
       )}
 
       {expanded && sanitizeSearchQuery(query).length > 0 ? (
-        <div className="absolute right-0 top-12 z-[1100] w-[320px] overflow-hidden rounded-2xl border border-white/12 bg-[#0B0B10]/95 shadow-[0_24px_70px_rgba(0,0,0,0.92)] backdrop-blur-2xl sm:w-[380px]">
+        <div className="absolute right-0 top-12 z-[1100] w-[min(calc(100vw-24px),380px)] overflow-hidden rounded-2xl border border-white/12 bg-[#0B0B10]/95 shadow-[0_24px_70px_rgba(0,0,0,0.92)] backdrop-blur-2xl">
           {loading ? (
             <div className="p-4 text-center text-xs text-zinc-400">Mencari tayangan...</div>
           ) : results.length === 0 ? (
@@ -676,12 +676,12 @@ export const Header = ({
         }`}
       />
 
-      <div className="relative mx-auto flex h-full w-full max-w-[1600px] items-center justify-between gap-8 px-6 lg:px-10 xl:px-14">
+      <div className="relative mx-auto flex h-full w-full max-w-[1600px] items-center justify-between gap-3 px-4 md:gap-5 md:px-6 lg:gap-8 lg:px-10 xl:px-14">
         {/* Zona 1: Wordmark Brand */}
         <Link
           to="/"
           aria-label="Beranda ZonaSTREAM"
-          className="font-display text-xl font-extrabold tracking-tight text-white whitespace-nowrap shrink-0 transition-opacity hover:opacity-90 lg:text-[22px]"
+          className="font-display text-lg font-extrabold tracking-tight text-white whitespace-nowrap shrink-0 transition-opacity hover:opacity-90 md:text-xl lg:text-[22px]"
         >
           Zona
           <span className="bg-gradient-to-r from-[#E11D48] to-[#F97316] bg-clip-text text-transparent">
@@ -692,7 +692,7 @@ export const Header = ({
         {/* Zona 2: Navigasi Utama Sebaris */}
         <nav
           aria-label="Navigasi utama"
-          className="flex items-center gap-6 text-[14px] font-medium lg:gap-8"
+          className="flex min-w-0 items-center gap-3 overflow-x-auto scrollbar-hide text-[12.5px] font-medium md:gap-5 md:text-[13.5px] lg:gap-7 lg:text-[14px]"
         >
           {TOP_NAV_LINKS.map((link) => (
             <NavLink
@@ -713,7 +713,7 @@ export const Header = ({
         </nav>
 
         {/* Zona 3: Pencarian Melebar & Avatar Profil Privasi */}
-        <div className="flex shrink-0 items-center justify-end gap-3">
+        <div className="flex shrink-0 items-center justify-end gap-2 md:gap-3">
           <ExpandingHeaderSearch />
           <MultiLevelDropdown user={user} />
         </div>

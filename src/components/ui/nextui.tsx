@@ -581,6 +581,12 @@ export const Avatar = ({
   isBordered?: boolean;
   className?: string;
 }) => {
+  const [imgErr, setImgErr] = React.useState(false);
+
+  React.useEffect(() => {
+    setImgErr(false);
+  }, [src]);
+
   const s = size === 'sm' ? 'h-8 w-8 text-xs' : size === 'lg' ? 'h-14 w-14 text-base' : 'h-10 w-10 text-sm';
   const ring =
     color === 'primary'
@@ -595,8 +601,14 @@ export const Avatar = ({
         className,
       )}
     >
-      {src ? (
-        <img src={src} alt={name || 'avatar'} className="h-full w-full object-cover" />
+      {src && !imgErr ? (
+        <img
+          src={src}
+          alt={name || 'avatar'}
+          referrerPolicy="no-referrer"
+          onError={() => setImgErr(true)}
+          className="h-full w-full object-cover"
+        />
       ) : (
         <span>{(name || 'S').slice(0, 2).toUpperCase()}</span>
       )}

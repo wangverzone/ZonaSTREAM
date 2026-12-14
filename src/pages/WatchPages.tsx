@@ -10,6 +10,7 @@ import {
 import { usePlayerState } from '@/src/store/player/usePlayerState';
 import { useWatchHistory } from '@/src/store/history/useWatchHistory';
 import { useWatchlistStore } from '@/src/store/watchlistStore';
+import { useSiteStatusStore } from '@/src/store/siteStatusStore';
 import { getMediaTitle, type IEpisodeItem, type IMedia } from '@/src/types/media';
 
 function useHideLegacyGlobalPlayer() {
@@ -35,7 +36,8 @@ export const MovieWatchPage = () => {
   const movieId = sanitizeNumericId(params.movieId, '693134');
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
-  const serverParam = searchParams.get('server') || 'server1';
+  const serverParam = searchParams.get('server');
+  const globalDefaultServer = useSiteStatusStore((s) => s.defaultServer);
 
   useHideLegacyGlobalPlayer();
   const upsertHistory = useWatchHistory((s) => s.upsertHistory);
@@ -106,6 +108,7 @@ export const MovieWatchPage = () => {
         }
         backdropUrl={movie?.backdropPath || movie?.posterPath}
         trailerKey={trailerKey}
+        streamingUrl={movie?.streamingUrl}
         initialServer={serverParam}
         onServerChange={handleServerChange}
       />
@@ -113,7 +116,7 @@ export const MovieWatchPage = () => {
         <WatchDetail
           media={movie}
           type="movie"
-          provider={serverParam}
+          provider={serverParam || globalDefaultServer || 'artplayer'}
           recommendations={recommendations}
         />
       ) : (
@@ -138,7 +141,8 @@ const SeriesWatchView = ({ type }: { type: 'tv' | 'anime' | 'donghua' }) => {
         : sanitizeNumericId(params.animeId, '209867');
   const seasonNum = sanitizePositiveInt(params.seasonId, 1);
   const episodeNum = sanitizePositiveInt(params.episodeId, 1);
-  const serverParam = searchParams.get('server') || 'server1';
+  const serverParam = searchParams.get('server');
+  const globalDefaultServer = useSiteStatusStore((s) => s.defaultServer);
 
   useHideLegacyGlobalPlayer();
   const upsertHistory = useWatchHistory((s) => s.upsertHistory);
@@ -188,11 +192,12 @@ const SeriesWatchView = ({ type }: { type: 'tv' | 'anime' | 'donghua' }) => {
   const nextEp = episodes.find((e) => e.episodeNumber === episodeNum + 1);
 
   const basePath = type === 'tv' ? 'tv-shows' : type === 'donghua' ? 'donghua' : 'anime';
+  const serverSuffix = serverParam ? `?server=${encodeURIComponent(serverParam)}` : '';
   const prevEpisodeUrl = prevEp
-    ? `/${basePath}/${mediaId}/season/${seasonNum}/episode/${prevEp.episodeNumber}/watch?server=${serverParam}`
+    ? `/${basePath}/${mediaId}/season/${seasonNum}/episode/${prevEp.episodeNumber}/watch${serverSuffix}`
     : undefined;
   const nextEpisodeUrl = nextEp
-    ? `/${basePath}/${mediaId}/season/${seasonNum}/episode/${nextEp.episodeNumber}/watch?server=${serverParam}`
+    ? `/${basePath}/${mediaId}/season/${seasonNum}/episode/${nextEp.episodeNumber}/watch${serverSuffix}`
     : undefined;
 
   const showTitle = media ? getMediaTitle(media.title) : 'Memuat Tayangan...';
@@ -253,6 +258,7 @@ const SeriesWatchView = ({ type }: { type: 'tv' | 'anime' | 'donghua' }) => {
         subtitle={playerSubtitle}
         backdropUrl={currentEp?.stillPath || media?.backdropPath || media?.posterPath}
         trailerKey={trailerKey}
+        streamingUrl={currentEp?.streamingUrl || media?.streamingUrl}
         season={seasonNum}
         episode={episodeNum}
         initialServer={serverParam}
@@ -267,7 +273,7 @@ const SeriesWatchView = ({ type }: { type: 'tv' | 'anime' | 'donghua' }) => {
           episodes={episodes}
           seasonNumber={seasonNum}
           activeEpisodeNumber={episodeNum}
-          provider={serverParam}
+          provider={serverParam || globalDefaultServer || 'artplayer'}
           recommendations={recommendations}
         />
       ) : (

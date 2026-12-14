@@ -36,8 +36,8 @@ export function tmdbBackdrop(path?: string | null): string | undefined {
   return `${TMDB_BACKDROP_BASE}${path.startsWith('/') ? path : `/${path}`}`;
 }
 
-/* ─── Multi-Server Embed URL Builder (3 Live-Verified Working Servers) ─────── */
-export type StreamServerId = 'server1' | 'server2' | 'server3';
+/* ─── Multi-Server Embed URL Builder + Direct ArtPlayer HD ─────────────────── */
+export type StreamServerId = 'artplayer' | 'server1' | 'server2' | 'server3' | 'server4';
 
 export interface StreamServerOption {
   id: StreamServerId;
@@ -49,11 +49,18 @@ export interface StreamServerOption {
 
 export const STREAM_SERVERS: StreamServerOption[] = [
   {
+    id: 'artplayer',
+    label: 'Server ArtPlayer HD',
+    tag: 'ArtPlayer',
+    providerName: 'Direct HLS',
+    description: 'Pemutar internal bebas blokir sandbox dengan kontrol gaya & warna subtitle lengkap',
+  },
+  {
     id: 'server1',
     label: 'Server 1 (Utama)',
     tag: 'Server 1',
     providerName: 'VidSrc SH',
-    description: 'Server utama super stabil untuk film, serial TV, anime, dan donghua HD',
+    description: 'Server embed utama untuk film, serial TV, anime, dan donghua (buka di tab penuh)',
   },
   {
     id: 'server2',
@@ -68,6 +75,13 @@ export const STREAM_SERVERS: StreamServerOption[] = [
     tag: 'Server 3',
     providerName: '2Embed',
     description: 'Server alternatif cadangan apabila server 1 atau 2 sedang sibuk',
+  },
+  {
+    id: 'server4',
+    label: 'Server 4 (HD Plus)',
+    tag: 'Server 4',
+    providerName: 'VidFast Pro',
+    description: 'Server streaming adaptif cepat dengan pilihan kualitas HD otomatis',
   },
 ];
 
@@ -84,6 +98,8 @@ export function buildEmbedUrl({
   season?: number;
   episode?: number;
 }): string | null {
+  if (server === 'artplayer') return null;
+
   const cleanId = String(tmdbId).replace(/[^\d]/g, '');
   if (!cleanId || Number(cleanId) <= 0) return null;
   const safeSeason = Math.max(1, Math.floor(Number(season) || 1));
@@ -96,6 +112,9 @@ export function buildEmbedUrl({
     if (server === 'server2') {
       return `https://vidlink.pro/movie/${cleanId}`;
     }
+    if (server === 'server4') {
+      return `https://vidfast.pro/movie/${cleanId}`;
+    }
     return `https://www.2embed.cc/embed/${cleanId}`;
   }
 
@@ -105,6 +124,9 @@ export function buildEmbedUrl({
   }
   if (server === 'server2') {
     return `https://vidlink.pro/tv/${cleanId}/${safeSeason}/${safeEpisode}`;
+  }
+  if (server === 'server4') {
+    return `https://vidfast.pro/tv/${cleanId}/${safeSeason}/${safeEpisode}`;
   }
   return `https://www.2embed.cc/embedtv/${cleanId}&s=${safeSeason}&e=${safeEpisode}`;
 }
